@@ -12,9 +12,10 @@
   WHERE THE TWO VOCABULARIES MEET. `choiMatrix`, `ptrace1Mat`, `IsTPMat` are the
   ℂ-native spellings of the public `choi`, `ptrace1`, `IsTP`. They are tied to
   the public lane by exactly four alignment theorems (`matToC_choi`,
-  `matToC_ptrace1`, `isTP_iff_mat`, and the TP transfer `ptrace1_choiMat`), and
-  by nothing else: a lemma proved on one side is not silently cited on the
-  other.
+  `matToC_ptrace1`, `matToC_tpSum`, `isTP_iff_mat`), and by nothing else: a lemma
+  proved on one side is not silently cited on the other. The alignment section
+  holds a fifth theorem, `ptrace1_choiMat`, which is ℂ-INTERNAL — it ties
+  `ptrace1Mat` to `IsTPMat` without naming anything of the public lane.
 
   CONVENTION. The public lane's `choi` conjugates the SECOND factor
   (`C.conj (K i q.1 q.2)`) while its `tpSum`/`IsSumSq` conjugate the FIRST. The
@@ -67,10 +68,12 @@ namespace Companion
 
   /-! ## Alignment with the public lane
 
-  The four theorems below are the ONLY place the ℂ vocabulary and the public
-  lane's vocabulary meet. Each carries its `Nodup`/`Complete` hypotheses
-  explicitly, because the public lane sums over a list and mathlib sums over a
-  `Finset`. -/
+  The five theorems below are the only place the ℂ vocabulary and the public
+  lane's vocabulary meet: the four alignment theorems of the header
+  (`matToC_choi`, `matToC_ptrace1`, `matToC_tpSum`, `isTP_iff_mat`) and the
+  ℂ-internal `ptrace1_choiMat`. Each alignment carries its `Nodup`/`Complete`
+  hypotheses explicitly, because the public lane sums over a list and mathlib
+  sums over a `Finset`. -/
 
   /-- The public `choi` read through the bridge is the ℂ Choi matrix, entrywise
   conjugated: the public lane conjugates the second factor, `choiMatrix` the

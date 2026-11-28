@@ -159,9 +159,41 @@ fi
 pass 'rule 4: no live sorry'
 
 echo '=== rule 5: axiom audit (both directions) ==='
+# The scan corpus is COMMENT-BLANKED. Lean reads `/- … -/` as a comment (nesting
+# included), so a doc line that begins `theorem <name>` is not a declaration: as
+# raw text it would be extracted as a theorem (demanding an audit line for
+# nothing) and could hide a real one. Every other byte, and every line number, is
+# preserved so a FAIL still reads against the source.
+SCAN_DIR=/tmp/companion-scan
+rm -rf "$SCAN_DIR"; mkdir -p "$SCAN_DIR"
+# shellcheck disable=SC2086
+python3 - "$SCAN_DIR" $FILES <<'PY'
+import os, sys
+out, paths = sys.argv[1], sys.argv[2:]
+for path in paths:
+    src = open(path, encoding='utf-8').read()
+    res, i, depth = [], 0, 0
+    while i < len(src):
+        if src.startswith('/-', i):
+            depth += 1; i += 2; res.append('  ')
+        elif depth and src.startswith('-/', i):
+            depth -= 1; i += 2; res.append('  ')
+        elif depth:
+            res.append('\n' if src[i] == '\n' else ' '); i += 1
+        else:
+            res.append(src[i]); i += 1
+    with open(os.path.join(out, path.replace('/', '_')), 'w', encoding='utf-8') as f:
+        f.write(''.join(res))
+PY
+SCAN_FILES=$(find "$SCAN_DIR" -type f | sort)
+# The name class is UNICODE-AWARE in BOTH directions, subscripts, primes and the
+# `!`/`?` suffixes included: an ASCII-only class made a `_ℂ`-named theorem
+# invisible both ways (MEASURED before the widening: 19 extracted, 23 audited —
+# forward it escapes the audit, backward it escapes the existence check).
+NAME='[\p{L}_][\p{L}\p{N}_\x27!?]*'
 # shellcheck disable=SC2086
 theorems=$(rg -o --no-filename -r '$1' \
-  '^[[:space:]]*(?:@\\[[^]]*\\][[:space:]]*)?(?:protected |noncomputable |private )*(?:theorem|lemma)[[:space:]]+([A-Za-z_][A-Za-z0-9_\x27]*)[[:space:]]' $FILES \
+  "^[[:space:]]*(?:@\[[^]]*\][[:space:]]*)?(?:protected |noncomputable |private )*(?:theorem|lemma)[[:space:]]+($NAME)[[:space:]]" $SCAN_FILES \
   | sort -u || true)
 if [ -f Companion/Audit.lean ]; then
   if ! lake env lean Companion/Audit.lean > "$AUDIT_LOG" 2>&1; then
@@ -187,7 +219,7 @@ if [ -f Companion/Audit.lean ]; then
       fail "rule 5: theorem $t is not audited in Companion/Audit.lean"
     fi
   done
-  for t in $(rg -o --no-filename -r '$1' '^#print axioms Companion\.([A-Za-z_][A-Za-z0-9_\x27]*)$' Companion/Audit.lean | sort -u); do
+  for t in $(rg -o --no-filename -r '$1' "^#print axioms Companion\.($NAME)\$" Companion/Audit.lean | sort -u); do
     if ! printf '%s\n' $theorems | rg -q "^$t\$"; then
       fail "rule 5: Companion/Audit.lean audits $t, which Companion/*.lean does not declare"
     fi
