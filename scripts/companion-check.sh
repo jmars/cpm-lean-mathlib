@@ -40,9 +40,12 @@ AUDIT_LOG=/tmp/companion-audit.txt
 fail() { echo "FAIL: $*" >&2; exit 1; }
 pass() { echo "PASS  $*"; }
 
-# The lane's own Lean sources: the root module and Companion/*.lean. `.lake/`
-# holds upstream, never ours, so it is never scanned by a rule.
-lean_files() { find . -maxdepth 2 -name '*.lean' -not -path './.lake/*' | sort; }
+# The lane's own Lean sources: the root module and everything under Companion/.
+# `.lake/` holds upstream, never ours, so it is never scanned by a rule; probes
+# under notes/probes/ are rule 8's business (they must compile standalone), not
+# rule 1's, so a probe may state a negative with a sorry-shaped construct the
+# gate can see in its OUTPUT.
+lean_files() { { printf '%s\n' ./Companion.lean; find Companion -name '*.lean' 2>/dev/null; } | sort; }
 
 echo '=== rule 1: token ban (sorry / admit) ==='
 FILES=$(lean_files)
@@ -156,7 +159,7 @@ pass 'rule 4: no live sorry'
 echo '=== rule 5: axiom audit (both directions) ==='
 # shellcheck disable=SC2086
 theorems=$(rg -o --no-filename -r '$1' \
-  '^[[:space:]]*(?:theorem|lemma)[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)[[:space:]]' $FILES \
+  '^[[:space:]]*(?:@\\[[^]]*\\][[:space:]]*)?(?:protected |noncomputable |private )*(?:theorem|lemma)[[:space:]]+([A-Za-z_][A-Za-z0-9_\x27]*)[[:space:]]' $FILES \
   | sort -u || true)
 if [ -f Companion/Audit.lean ]; then
   if ! lake env lean Companion/Audit.lean > "$AUDIT_LOG" 2>&1; then
@@ -182,7 +185,7 @@ if [ -f Companion/Audit.lean ]; then
       fail "rule 5: theorem $t is not audited in Companion/Audit.lean"
     fi
   done
-  for t in $(rg -o --no-filename -r '$1' '^#print axioms Companion\.([A-Za-z_][A-Za-z0-9_]*)$' Companion/Audit.lean | sort -u); do
+  for t in $(rg -o --no-filename -r '$1' '^#print axioms Companion\.([A-Za-z_][A-Za-z0-9_\x27]*)$' Companion/Audit.lean | sort -u); do
     if ! printf '%s\n' $theorems | rg -q "^$t\$"; then
       fail "rule 5: Companion/Audit.lean audits $t, which Companion/*.lean does not declare"
     fi
@@ -207,6 +210,9 @@ if rg -n '^(protected |noncomputable |private )*(def|abbrev|theorem|lemma|struct
   fail 'rule 6: a declaration at column 0 — inside `namespace Companion` declarations are indented, so a column-0 one may be a root-level name'
 fi
 for f in $FILES; do
+  # Companion/Audit.lean is a block of `#print axioms` lines, not declarations:
+  # it names theorems that live (namespaced) in the files it imports.
+  case "$f" in *Companion/Audit.lean) continue;; esac
   rg -q '^namespace Companion$' "$f" \
     || fail "rule 6: $f has no 'namespace Companion' block"
 done

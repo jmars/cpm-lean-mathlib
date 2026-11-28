@@ -17,8 +17,16 @@ name = "CpmCompanion"
 version = "0.1.0"
 defaultTargets = ["Companion"]
 
+# `globs` is what makes `lake build` compile Companion/*.lean, not only the root
+# module: without it the submodules are never built, so rule 5's audit
+# (`lake env lean Companion/Audit.lean`, which imports them) fails with "object
+# file ... does not exist" the day the first submodule lands. MEASURED on a /tmp
+# copy, 2026-11-28. The `Companion/` directory carries a `.gitkeep` because lake
+# errors ("no such file or directory") when the globbed directory is absent —
+# also MEASURED.
 [[lean_lib]]
 name = "Companion"
+globs = ["Companion", "Companion.*"]
 
 # The public lane, imported by path (the aion/lean/lakefile.toml pattern). The
 # companion READS it; the fence runs the other way too — rule 7 of the companion
