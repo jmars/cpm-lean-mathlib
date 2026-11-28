@@ -16,6 +16,8 @@ import Mathlib.Analysis.Matrix.Order
 import Mathlib.CategoryTheory.Limits.Indization.Category
 import Companion.Complex
 import Companion.ChoiComplex
+import Companion.CPMCat
+import Companion.Ind
 
 namespace Companion
 

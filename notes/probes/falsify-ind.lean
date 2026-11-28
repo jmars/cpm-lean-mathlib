@@ -26,6 +26,8 @@
 -/
 import Companion.Ind
 
+open CategoryTheory
+
 namespace Companion.Falsify
 
   /-- (a) At the canonical cocone the unique factor is the identity — the

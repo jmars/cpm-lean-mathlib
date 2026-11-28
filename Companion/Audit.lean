@@ -15,6 +15,7 @@
 import Companion.Complex
 import Companion.ChoiComplex
 import Companion.CPMCat
+import Companion.Ind
 
 /-! ## Companion/Complex.lean — the scalar bridge and its entrywise lift -/
 
@@ -52,3 +53,9 @@ import Companion.CPMCat
 #print axioms Companion.growFun_obj
 #print axioms Companion.growFun_map_apply
 #print axioms Companion.growFun_map_tp
+
+/-! ## Companion/Ind.lean — the ind-object and its universal property -/
+
+#print axioms Companion.growInd_universal
+#print axioms Companion.growInd_isIndObject
+#print axioms Companion.growInd_canonical
