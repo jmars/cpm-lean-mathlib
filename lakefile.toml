@@ -1,0 +1,66 @@
+# The mathlib companion lane. A SIBLING of cpm-lean/, never inside it: the
+# public lane's rule 6 hashes every file under cpm-lean/, so a companion file
+# there would couple the public manifest to every companion edit.
+#
+# TEN path requires and ZERO git requires. lake's own git is REFUSED in this
+# container (MEASURED: `lake update` on a git require → "external command 'git'
+# exited with code 1"), so mathlib and its eight dependencies arrive as tarballs
+# at pinned commits, extracted into .lake/packages/<name>/ by
+# scripts/companion-fetch.sh, and are declared here as path packages — which
+# also overrides mathlib's own git requires. `lake update` then resolves with no
+# git at all and writes an all-path lake-manifest.json (committed).
+#
+# Rule 2 of scripts/companion-check.sh pins this shape: exactly ten
+# [[require]] blocks, no url/rev/inputRev anywhere, no "type": "git" in the
+# manifest.
+name = "CpmCompanion"
+version = "0.1.0"
+defaultTargets = ["Companion"]
+
+[[lean_lib]]
+name = "Companion"
+
+# The public lane, imported by path (the aion/lean/lakefile.toml pattern). The
+# companion READS it; the fence runs the other way too — rule 7 of the companion
+# gate forbids the public lane from importing back.
+[[require]]
+name = "Cpm"
+path = "../cpm-lean"
+
+# mathlib at commit 56a005855ea17e0b0958f73ec801ae140b0a1679 (tag v4.35.0).
+[[require]]
+name = "mathlib"
+path = ".lake/packages/mathlib"
+
+# mathlib's own eight dependencies, at the revs in mathlib's lake-manifest.json.
+[[require]]
+name = "batteries"
+path = ".lake/packages/batteries"
+
+[[require]]
+name = "Qq"
+path = ".lake/packages/Qq"
+
+[[require]]
+name = "aesop"
+path = ".lake/packages/aesop"
+
+[[require]]
+name = "proofwidgets"
+path = ".lake/packages/proofwidgets"
+
+[[require]]
+name = "importGraph"
+path = ".lake/packages/importGraph"
+
+[[require]]
+name = "LeanSearchClient"
+path = ".lake/packages/LeanSearchClient"
+
+[[require]]
+name = "plausible"
+path = ".lake/packages/plausible"
+
+[[require]]
+name = "Cli"
+path = ".lake/packages/Cli"

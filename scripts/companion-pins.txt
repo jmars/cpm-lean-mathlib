@@ -1,0 +1,29 @@
+# companion-pins.txt — what the companion's upstream MUST be.
+#
+# mathlib is pinned to commit 56a005855ea17e0b0958f73ec801ae140b0a1679 (tag
+# v4.35.0) and its eight dependencies to the revs in mathlib's own
+# lake-manifest.json at that commit. The tarball URLs and SHAs live in
+# scripts/companion-fetch.sh; the sha256 lines below are the SENTINELS: one
+# `pkg path sha256` per line, the byte-level proof that the extracted tree is
+# the pinned one and not a later tag or a rewritten history.
+#
+# scripts/companion-fetch.sh verifies every line after extraction, and rule 2 of
+# scripts/companion-check.sh re-verifies them on every gate run (a fetch-time
+# check alone would let a hand-edited .lake/packages/ through).
+#
+# MEASURED 2026-11-28 in this container, from the codeload tarballs.
+# mathlib-commit 56a005855ea17e0b0958f73ec801ae140b0a1679
+mathlib Mathlib.lean e2059fbcffb53b6145739eeb971502678cabcd41619c4271fbce402df83c946d
+mathlib lake-manifest.json 6fcb8417bf0d6056cebf3c9f9bacd4569f21f3b9c571c60649150b9118b55147
+mathlib lean-toolchain ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c
+mathlib Mathlib/CategoryTheory/Limits/Indization/Category.lean 28a4090d618ebeb5bd7fe463b2d3cdc37dd830155c04ce44480bfa07a0af6016
+mathlib Mathlib/Analysis/Matrix/Order.lean 5b97920359642e99c63df91c1b7cb95184a50a94f9505b382f5a7c5f55878b4b
+mathlib Mathlib/Algebra/Order/Star/Basic.lean 028b2bbca97b23383cb85c0759eb0749e8972ab0e603a1de3ee24892efc53f3b
+batteries Batteries.lean 52a317887ac8ffe09f114b6ade1c1c73c9d6764aef587db150860b3e06535a46
+Qq Qq.lean dd373354d6fdf8d400b811ea10cb4148b2b86aef7267d217fdd8c846b579b15f
+aesop Aesop.lean 6806b32ad8ef01dd86cbf70d72a64ab731858956522a336409804ac303b14260
+proofwidgets ProofWidgets.lean 89d3d7a2ee03b48492838b6033341af6fdac4072fe4646a86f773f0293ff2452
+importGraph ImportGraph.lean c4d2c091d0b7484dc2e2b9c4b55ff55e17911eb293b5a29613cf8f0f2d7069ee
+LeanSearchClient LeanSearchClient.lean 6d81a1665e16266ab466bb65b43d60b01de05e866ee7429f6fa0ae6b0dbc85e2
+plausible Plausible.lean b216e00a8bb4ea5445b2e3a62b8dfe94db2c558f92b07be40aac61b39330df1e
+Cli Cli.lean 552ac95bbae12a1d54a0c582f171860f07eb9bbc2a4380e9cd873ec818d571b9

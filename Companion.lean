@@ -1,0 +1,20 @@
+/-
+The mathlib companion lane of cpm-lean — the root module.
+
+Two payoffs (cpm-lean-mathlib/README.md): the two-way Choi–PSD ⟺ Kraus over ℂ,
+and the Ind-completion of CPM with U3's growing chain as a functor `ℕ ⥤ CPM`
+and its union `Ind.lim ℕ growFun` as an object of `Ind CPM`.
+
+The imports below are the closure U3/U4 build on: they are here at U1 so that
+this lane's first `lake build` is the one-time from-source closure build
+(MEASURED 788 s / 3049 targets on 32 cores, 3.4 GB) rather than a surprise in a
+later unit. Everything the companion declares lives in `namespace Companion`.
+-/
+import Mathlib.Algebra.Order.Star.Basic
+import Mathlib.Analysis.Complex.Order
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.CategoryTheory.Limits.Indization.Category
+
+namespace Companion
+
+end Companion
