@@ -50,6 +50,8 @@ lean_files() { { printf '%s\n' ./Companion.lean; find Companion -name '*.lean' 2
 echo '=== rule 1: token ban (sorry / admit) ==='
 FILES=$(lean_files)
 [ -n "$FILES" ] || fail 'rule 1: no Lean source in the lane'
+# Known false positive, accepted on purpose: this scans comments too, so a doc
+# comment containing the word "sorry" fails the gate — do not weaken the ban.
 # shellcheck disable=SC2086
 if rg -n '\b(sorry|admit)\b' $FILES; then
   fail 'rule 1: a sorry/admit token in the Lean sources'
@@ -65,7 +67,7 @@ if rg -n '^[[:space:]]*(url|rev|inputRev)[[:space:]]*=' lakefile.toml; then
   fail 'rule 2: a git-shaped require field (url/rev/inputRev) in lakefile.toml — the route is path-only'
 fi
 if [ ! -d "$PKGS/mathlib" ]; then
-  fail 'rule 2: upstream is not fetched — run scripts/companion-fetch.sh (≈13 min once on 32 cores)'
+  fail 'rule 2: upstream is not fetched — run scripts/companion-fetch.sh (≈10 s); the ≈13 min closure build is what this gate then does once'
 fi
 python3 - "$ROOT" <<'PY' || exit 1
 import json, re, sys
@@ -135,7 +137,7 @@ pass "rule 2: 10 path requires, 0 git, $nsent sentinels match"
 
 echo '=== rule 3: offline build ==='
 if [ ! -f "$PKGS/mathlib/Mathlib.lean" ]; then
-  fail 'rule 3: upstream is not fetched — run scripts/companion-fetch.sh (≈13 min once on 32 cores), then re-run this gate'
+  fail 'rule 3: upstream is not fetched — run scripts/companion-fetch.sh (≈10 s), then re-run this gate; THIS gate then pays the ≈13 min closure build once'
 fi
 echo 'building the companion; the FIRST run builds mathlib'"'"'s closure from source'
 echo 'once (MEASURED 788 s / 3049 targets on 32 cores, 3.4 GB) — afterwards it is seconds.'
@@ -204,9 +206,11 @@ echo '=== rule 6: namespace hygiene (nothing outside namespace Companion) ==='
 # Lean does not indent, so an unindented declaration inside `namespace Companion`
 # and a root-level declaration are the same bytes to a line scanner. The lane's
 # convention is therefore: every declaration is INDENTED under its namespace, and
-# a column-0 declaration is the failure this rule exists to catch.
+# a column-0 declaration is the failure this rule exists to catch. Attributes and
+# the `protected`/`noncomputable`/`private`/`unsafe` modifiers are accepted before
+# the keyword (`@[simp] def ...` is still a declaration at column 0).
 # shellcheck disable=SC2086
-if rg -n '^(protected |noncomputable |private )*(def|abbrev|theorem|lemma|structure|class|inductive|instance|opaque) ' $FILES; then
+if rg -n '^(?:@\[[^]]*\][[:space:]]*)*(?:protected |noncomputable |private |unsafe )*(?:def|abbrev|theorem|lemma|structure|class|inductive|instance|opaque|axiom|macro|syntax|elab) ' $FILES; then
   fail 'rule 6: a declaration at column 0 — inside `namespace Companion` declarations are indented, so a column-0 one may be a root-level name'
 fi
 for f in $FILES; do
