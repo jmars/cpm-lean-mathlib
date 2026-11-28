@@ -14,6 +14,7 @@
 -/
 import Companion.Complex
 import Companion.ChoiComplex
+import Companion.CPMCat
 
 /-! ## Companion/Complex.lean — the scalar bridge and its entrywise lift -/
 
@@ -43,3 +44,11 @@ import Companion.ChoiComplex
 #print axioms Companion.psd_choi_kraus_ℂ
 #print axioms Companion.choi_psd_iff_kraus_ℂ
 #print axioms Companion.J3_psd_ℂ
+
+/-! ## Companion/CPMCat.lean — the category, the functor, the same-chain theorems -/
+
+#print axioms Companion.channel_comp_apply
+#print axioms Companion.channel_isChannel
+#print axioms Companion.growFun_obj
+#print axioms Companion.growFun_map_apply
+#print axioms Companion.growFun_map_tp
