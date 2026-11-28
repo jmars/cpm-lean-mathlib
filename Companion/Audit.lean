@@ -1,0 +1,45 @@
+/-
+  Companion/Audit.lean — the axiom audit of U3's first entries.
+
+  The gate (scripts/companion-check.sh rule 5) compiles this file with
+  `lake env lean`, bans `sorryAx` / `Lean.ofReduceBool` / `Lean.trustCompiler`,
+  requires every printed axiom to lie in {propext, Quot.sound, Classical.choice},
+  and checks COMPLETENESS BOTH WAYS: every theorem of Companion/*.lean must be
+  audited here, and every line here must name a theorem that exists.
+
+  `Quot.sound`/`Classical.choice` are unavoidable: the public lane's `Rat`
+  lemmas are `simp` proofs and mathlib's matrix order is built on `CFC` and
+  `Classical`. Zero-choice is the public lane's recorded wall (ledger #1238),
+  not something this lane could buy back.
+-/
+import Companion.Complex
+import Companion.ChoiComplex
+
+/-! ## Companion/Complex.lean — the scalar bridge and its entrywise lift -/
+
+#print axioms Companion.toComplex_add
+#print axioms Companion.toComplex_mul
+#print axioms Companion.toComplex_conj
+#print axioms Companion.toComplex_zero
+#print axioms Companion.toComplex_one
+#print axioms Companion.toComplex_ofRat
+#print axioms Companion.toComplex_injective
+#print axioms Companion.matToC_dagger
+#print axioms Companion.matToC_matId
+#print axioms Companion.matToC_injective
+#print axioms Companion.toComplex_sumL_toFinset
+#print axioms Companion.sumL_eq_finset_sum
+#print axioms Companion.matToC_mcomp
+
+/-! ## Companion/ChoiComplex.lean — alignment, the two directions, the witness -/
+
+#print axioms Companion.matToC_choi
+#print axioms Companion.matToC_ptrace1
+#print axioms Companion.matToC_tpSum
+#print axioms Companion.isTP_iff_mat
+#print axioms Companion.ptrace1_choiMat
+#print axioms Companion.kraus_choi_psd_ℂ
+#print axioms Companion.choiMatrix_reshape
+#print axioms Companion.psd_choi_kraus_ℂ
+#print axioms Companion.choi_psd_iff_kraus_ℂ
+#print axioms Companion.J3_psd_ℂ

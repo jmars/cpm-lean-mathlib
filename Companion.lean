@@ -14,6 +14,8 @@ import Mathlib.Algebra.Order.Star.Basic
 import Mathlib.Analysis.Complex.Order
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.CategoryTheory.Limits.Indization.Category
+import Companion.Complex
+import Companion.ChoiComplex
 
 namespace Companion
 
