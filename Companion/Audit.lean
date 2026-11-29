@@ -190,6 +190,11 @@ and the context table (S2's object side) -/
 #print axioms Companion.permChan_val
 #print axioms Companion.permChan_trans
 #print axioms Companion.permChan_refl
+#print axioms Companion.braidEquiv_trans
+#print axioms Companion.trans_symm_trans
+#print axioms Companion.prodComm_prodComm
+#print axioms Companion.braid_cast_differ_at_2_3
+#print axioms Companion.braidEquiv_val_2_3
 #print axioms Companion.braidChan_braid
 #print axioms Companion.ctxDim_nil
 #print axioms Companion.ctxDim_singleton

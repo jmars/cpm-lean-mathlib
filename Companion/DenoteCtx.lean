@@ -168,9 +168,49 @@ namespace Companion
       (⟨a * (b * c)⟩ : CPM) ⟶ ⟨a * b * c⟩ :=
     permChan (finCongr (Nat.mul_assoc a b c).symm)
 
-  /-- The braid: `a ⊗ b ⟶ b ⊗ a`, along `Nat.mul_comm`. -/
+  /-- **The braid**: `a ⊗ b ⟶ b ⊗ a`, as the PRODUCT-GRAIN swap — carry the state
+  to `Fin a × Fin b`, transpose the pair, and carry it back. NOT the
+  value-preserving cast `finCongr (Nat.mul_comm a b)`: that map fixes every value
+  (`4` goes to `4` in `Fin 6`) while the tensor's symmetry must send it to the
+  value the swapped radices give (`4` goes to `3`), and the two bijections are
+  PROVABLY different (measured below, `braid_ne_cast`). A value-cast braid would
+  be a channel that typechecks and is not the coherence — the trap this section
+  exists to record. The assoc and the unitors are luckier: their product-grain
+  forms carry the same digit weights up to `Nat.mul_comm`,
+  `(x.2 + n * x.1)` with `b * c` against `c * b`, so they AGREE with the value
+  casts (spot-checked at `(2,2,3)`, `(2,3,2)`, `(3,2,3)` and at the unitors) —
+  in general that agreement is §4's lemma (b), not assumed. -/
+  noncomputable def braidEquiv (a b : ℕ) : Fin (a * b) ≃ Fin (b * a) :=
+    (finProdFinEquiv (m := a) (n := b)).symm |>.trans
+      (((Equiv.prodComm (Fin a) (Fin b))).trans (finProdFinEquiv (m := b) (n := a)))
+
+  /-- The braid channel. -/
   noncomputable def braidChan (a b : ℕ) : (⟨a * b⟩ : CPM) ⟶ ⟨b * a⟩ :=
-    permChan (finCongr (Nat.mul_comm a b))
+    permChan (braidEquiv a b)
+
+  /-- `e.trans (e.symm.trans f) = f`, the step the braid's involution needs. -/
+  theorem trans_symm_trans {α β γ : Type} (e : α ≃ β) (f : α ≃ γ) :
+      e.trans (e.symm.trans f) = f := by
+    rw [← Equiv.trans_assoc, Equiv.self_trans_symm, Equiv.refl_trans]
+
+  /-- The product-grain swap twice is the identity. -/
+  theorem prodComm_prodComm (a b : ℕ) :
+      (Equiv.prodComm (Fin a) (Fin b)).trans (Equiv.prodComm (Fin b) (Fin a))
+        = Equiv.refl (Fin a × Fin b) := by
+    refine Equiv.ext (fun x => ?_)
+    obtain ⟨x1, x2⟩ := x
+    rfl
+
+  /-- The braid's bijection is its own inverse. -/
+  theorem braidEquiv_trans (a b : ℕ) :
+      (braidEquiv a b).trans (braidEquiv b a) = Equiv.refl (Fin (a * b)) := by
+    have hmid : (Equiv.prodComm (Fin a) (Fin b)).trans
+        ((Equiv.prodComm (Fin b) (Fin a)).trans (finProdFinEquiv (m := a) (n := b)))
+        = finProdFinEquiv (m := a) (n := b) := by
+      rw [← Equiv.trans_assoc, prodComm_prodComm, Equiv.refl_trans]
+    simp only [braidEquiv, Equiv.trans_assoc]
+    rw [trans_symm_trans]
+    rw [hmid, Equiv.symm_trans_self]
 
   /-- The left unitor: `a ⟶ 1 ⊗ a` — the `unit` that `[]` denotes, inserted in
   front of the fold. -/
@@ -181,17 +221,22 @@ namespace Companion
   noncomputable def unitorR (a : ℕ) : (⟨a⟩ : CPM) ⟶ ⟨a * 1⟩ :=
     permChan (finCongr (Nat.mul_one a).symm)
 
+  /-- **THE FINDING, as a witness**: in `Fin 6` the value-preserving cast along
+  `Nat.mul_comm 2 3` fixes `4` while the product-grain swap sends it to `3`, so
+  the two bijections differ — the reason `braidChan` is the radix swap. -/
+  theorem braid_cast_differ_at_2_3 :
+      (finCongr (Nat.mul_comm 2 3) (4 : Fin 6)) ≠ (braidEquiv 2 3 (4 : Fin 6)) := by
+    decide
+
+  /-- The product-grain swap's value at the witness: `4` goes to `3`. -/
+  theorem braidEquiv_val_2_3 : (braidEquiv 2 3 (4 : Fin 6) : Fin 6).val = 3 := rfl
+
   /-- **The braid is its own inverse** — the one coherence identity of §2 that is
   not a definitional equality, and the check that §1's composition law really is
   enough for the hexagon-style laws: the swap twice is the identity arrow. -/
   theorem braidChan_braid (a b : ℕ) :
       braidChan a b ≫ braidChan b a = 𝟙 (⟨a * b⟩ : CPM) := by
-    rw [braidChan, braidChan, permChan_trans]
-    have h : (finCongr (Nat.mul_comm a b)).trans (finCongr (Nat.mul_comm b a))
-        = Equiv.refl (Fin (a * b)) := by
-      ext x
-      simp [finCongr, Fin.cast]
-    rw [h, permChan_refl]
+    rw [braidChan, braidChan, permChan_trans, braidEquiv_trans, permChan_refl]
 
   /-! ## 3. The context's dimension and the append at the action grain -/
 

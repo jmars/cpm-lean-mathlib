@@ -28,7 +28,12 @@ monoidal coherence of the pointwise tensor is an instance of), the associator,
 braid and unitors as TP channels, the context's dimension `ctxDim`, and the
 append `ctxAppend` for every pair of contexts — plus §4's precise statement of
 the Kronecker-triple naturality that lifts it to a natural transformation and is
-NOT proved there.
+NOT proved there. One finding of that unit matters to any later one: the tensor's
+symmetry is the PRODUCT-GRAIN swap, not the value-preserving cast along
+`Nat.mul_comm` (measured: the cast fixes `4` in `Fin 6`, the swap sends it to
+`3`), while the associator and the unitors agree with their value casts at the
+spot-checked instances — a value-cast braid would be a channel that typechecks
+and is not the coherence.
 
 The imports below are the closure U3/U4 build on: they are here at U1 so that
 this lane's first `lake build` is the one-time from-source closure build
