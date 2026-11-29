@@ -164,8 +164,15 @@ echo '=== rule 5: axiom audit (both directions) ==='
 # raw text it would be extracted as a theorem (demanding an audit line for
 # nothing) and could hide a real one. Every other byte, and every line number, is
 # preserved so a FAIL still reads against the source.
-SCAN_DIR=/tmp/companion-scan
-rm -rf "$SCAN_DIR"; mkdir -p "$SCAN_DIR"
+# The corpus is a per-run `mktemp -d`: a FIXED path was `rm -rf`'d at the start
+# of every rule-5 run, so two concurrent gate runs deleted each other's scan
+# corpus mid-scan. The trap removes it on every exit path.
+SCAN_DIR=$(mktemp -d "${TMPDIR:-/tmp}/companion-scan.XXXXXX")
+trap 'rm -rf "$SCAN_DIR"' EXIT
+# The pre-pass tracks STRINGS and `--` LINE COMMENTS as well as block comments:
+# a `/-` inside `"…"` or after `--` is not an opener, and blanking from it would
+# hide the declarations that follow from the audit (the same escape class as a
+# doc line). Escaped quotes (`\"`, `\\`) do not close a string.
 # shellcheck disable=SC2086
 python3 - "$SCAN_DIR" $FILES <<'PY'
 import os, sys
@@ -173,15 +180,37 @@ out, paths = sys.argv[1], sys.argv[2:]
 for path in paths:
     src = open(path, encoding='utf-8').read()
     res, i, depth = [], 0, 0
+    in_str = in_line = False
     while i < len(src):
-        if src.startswith('/-', i):
+        ch = src[i]
+        if depth:
+            if ch == '\n':
+                res.append('\n'); i += 1
+            elif src.startswith('/-', i):
+                depth += 1; i += 2; res.append('  ')
+            elif src.startswith('-/', i):
+                depth -= 1; i += 2; res.append('  ')
+            else:
+                res.append(' '); i += 1
+        elif in_str:
+            if ch == '\\' and i + 1 < len(src):
+                res.append(src[i:i+2]); i += 2
+            else:
+                if ch == '"':
+                    in_str = False
+                res.append(ch); i += 1
+        elif in_line:
+            res.append(ch); i += 1
+            if ch == '\n':
+                in_line = False
+        elif ch == '"':
+            in_str = True; res.append(ch); i += 1
+        elif src.startswith('--', i):
+            in_line = True; res.append(src[i:i+2]); i += 2
+        elif src.startswith('/-', i):
             depth += 1; i += 2; res.append('  ')
-        elif depth and src.startswith('-/', i):
-            depth -= 1; i += 2; res.append('  ')
-        elif depth:
-            res.append('\n' if src[i] == '\n' else ' '); i += 1
         else:
-            res.append(src[i]); i += 1
+            res.append(ch); i += 1
     with open(os.path.join(out, path.replace('/', '_')), 'w', encoding='utf-8') as f:
         f.write(''.join(res))
 PY
@@ -193,7 +222,7 @@ SCAN_FILES=$(find "$SCAN_DIR" -type f | sort)
 NAME='[\p{L}_][\p{L}\p{N}_\x27!?]*'
 # shellcheck disable=SC2086
 theorems=$(rg -o --no-filename -r '$1' \
-  "^[[:space:]]*(?:@\[[^]]*\][[:space:]]*)?(?:protected |noncomputable |private )*(?:theorem|lemma)[[:space:]]+($NAME)[[:space:]]" $SCAN_FILES \
+  "^[[:space:]]*(?:@\[[^]]*\][[:space:]]*)*(?:protected |noncomputable |private )*(?:theorem|lemma)[[:space:]]+($NAME)[[:space:]]" $SCAN_FILES \
   | sort -u || true)
 if [ -f Companion/Audit.lean ]; then
   if ! lake env lean Companion/Audit.lean > "$AUDIT_LOG" 2>&1; then
@@ -214,13 +243,16 @@ if [ -f Companion/Audit.lean ]; then
     echo "$outside" >&2
     fail 'rule 5: an axiom outside the allowlist {propext, Quot.sound, Classical.choice}'
   fi
+  # `-x -F` on both sides: the extracted name is a LITERAL (the class admits a
+  # trailing `?`/`!`), so an unescaped interpolation would read `foo?` as the
+  # regex `fo` + optional `o` and let the audit of `foo` mask a missing one.
   for t in $theorems; do
-    if ! rg -q "^#print axioms Companion\.$t\$" Companion/Audit.lean; then
+    if ! rg -q -x -F "#print axioms Companion.$t" Companion/Audit.lean; then
       fail "rule 5: theorem $t is not audited in Companion/Audit.lean"
     fi
   done
   for t in $(rg -o --no-filename -r '$1' "^#print axioms Companion\.($NAME)\$" Companion/Audit.lean | sort -u); do
-    if ! printf '%s\n' $theorems | rg -q "^$t\$"; then
+    if ! printf '%s\n' $theorems | rg -q -x -F "$t"; then
       fail "rule 5: Companion/Audit.lean audits $t, which Companion/*.lean does not declare"
     fi
   done
