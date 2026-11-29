@@ -15,6 +15,7 @@
 import Companion.Complex
 import Companion.ChoiComplex
 import Companion.CPMCat
+import Companion.PresheafCat
 import Companion.Ind
 
 /-! ## Companion/Complex.lean — the scalar bridge and its entrywise lift -/
@@ -60,3 +61,21 @@ import Companion.Ind
 #print axioms Companion.growInd_isIndObject
 #print axioms Companion.growInd_canonical
 #print axioms Companion.growFun_dims_unbounded
+
+/-! ## Companion/PresheafCat.lean — S0, the presheaf bridge -/
+
+#print axioms Companion.levelEquiv_symm_apply
+#print axioms Companion.levelEquiv_basis
+#print axioms Companion.basis_map_levelEquiv
+#print axioms Companion.matConj_matConj_symm
+#print axioms Companion.matConj_symm_matConj
+#print axioms Companion.mcomp_matConj
+#print axioms Companion.dagger_matConj
+#print axioms Companion.msuml_matConj
+#print axioms Companion.kSandwich_matConj
+#print axioms Companion.chanApply_matConj
+#print axioms Companion.tpSum_matConj
+#print axioms Companion.matConj_matId
+#print axioms Companion.isTP_matConj
+#print axioms Companion.toFunctor_shiftP_obj
+#print axioms Companion.toFunctor_shiftP
