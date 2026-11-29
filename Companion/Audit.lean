@@ -104,3 +104,25 @@ import Companion.Ind
 #print axioms Companion.dimAt_unit_eq
 #print axioms Companion.dimAt_content_eq
 #print axioms Companion.dimAt_content_shift
+
+/-! ## Companion/DenoteObj.lean — S1b: the enumeration lemma and the Kronecker arrow -/
+
+#print axioms Companion.map_val_finRange
+#print axioms Companion.length_kronElems
+#print axioms Companion.kronElems_append_left
+#print axioms Companion.kronElems_map_left
+#print axioms Companion.finProdFinEquiv_val
+#print axioms Companion.enum_val
+#print axioms Companion.kronElems_finRange_map_finProdFinEquiv
+#print axioms Companion.chanAction
+#print axioms Companion.chanTP
+#print axioms Companion.kronArrow_val
+#print axioms Companion.kronArrow_isChannel
+#print axioms Companion.kronArrow_id_apply
+
+/-! ## Companion/DenoteObj.lean — S1b: the matrix arithmetic a `map_comp` will need -/
+
+#print axioms Companion.mcomp_kron
+#print axioms Companion.sumL_pair_map
+#print axioms Companion.sumL_kron4
+#print axioms Companion.sumL_swap4
