@@ -4,7 +4,7 @@
   (dcare/lean/Dcare/Syntax.lean:16-27, ten formers), read as functors into the
   companion's `CPM` (`Companion/CPMCat.lean:66`).
 
-  WHAT THIS FILE IS, AND WHY IT IS `S1a`. The plan's S1 asks for
+  WHAT THIS FILE IS, AND HOW IT GREW (`S1a` -> `S1b` -> `S1c`). The plan's S1 asks for
   `objOf : Dcare.Ty → (ℕᵒᵖ ⥤ CPM)` with a clause per former, the tensor clause
   being "the LEVELWISE Kronecker ... built as a bifunctor whose TP law you PROVE
   here", and `trace` being "the finite-trace presheaf". The brief for this unit
@@ -24,8 +24,8 @@
   (Fin.natAdd m)`), which is not in core either (`Init/Data/List/FinRange.lean`
   has `finRange_succ`, `finRange_succ_last`, and no additive split).
   So the tensor's OBJECTS and its TP law are here; the tensor FUNCTOR — the
-  identity and composition action laws of the pointwise construction — is S1b's,
-  together with the same reindexing. And because a functor's arrows exist for
+  identity and composition action laws of the pointwise construction — came after
+  (S1b's reindexing and arrow, S1c's two laws, §6-§11). And because a functor's arrows exist for
   every hom while `trace`'s level family has no channel this unit can prove, the
   `trace` clause is the coproduct OBJECT FAMILY, exactly the fallback the brief
   authorises: "state trace as the coproduct OBJECT family without the functor map
@@ -65,42 +65,58 @@
   `dim B * dim A` (the lane's `Typ.hom T U => obj U × obj T`, Denote.lean:101),
   and `tensor`'s is the product — those two ARE forced by the lane.
 
-  WHAT S1b ADDS (§6, §7 below) AND WHAT IT DOES NOT. The index arithmetic S1a
-  measured as the missing lemma is PROVED (§6): `finRange`'s additive split at
-  the value grain, and `kronElems_finRange_map_finProdFinEquiv` — the Kronecker
-  pair index, enumerated row-major and carried along `finProdFinEquiv`, IS
-  `finRange (a * b)`. With it, the pointwise tensor's ARROW exists at the
-  flattened grain: `kronArrow f g : tensorObj m p ⟶ tensorObj n q` is a channel,
-  its TP witness is the public lane's `pair_tp` transported by S0's
-  `isTP_matConj`, and `kronArrow_val` reads its action out.
+  WHAT S1b ADDED (§6, §7 below). The index arithmetic S1a measured as the missing
+  lemma is PROVED (§6): `finRange`'s additive split at the value grain, and
+  `kronElems_finRange_map_finProdFinEquiv` — the Kronecker pair index, enumerated
+  row-major and carried along `finProdFinEquiv`, IS `finRange (a * b)`. With it the
+  pointwise tensor's ARROW exists at the flattened grain: `kronArrow f g :
+  tensorObj m p ⟶ tensorObj n q` is a channel, its TP witness is the public lane's
+  `pair_tp` transported by S0's `isTP_matConj`, and `kronArrow_val` reads its
+  action out. §8 is the matrix arithmetic a composition law consumes
+  (`mcomp_kron`, `sumL_pair_map`, `sumL_kron4`, `sumL_swap4`).
 
-  WHAT IS STILL OPEN, and why no `Functor` is declared. A `Functor` needs both
-  action laws at the arrow grain. The finding of THIS unit is that neither law is
-  blocked by index bookkeeping: `CPM`'s arrows are a SUBTYPE of `IsChannel`
-  (`Companion/CPMCat.lean:56`), i.e. a channel is carried by an EXISTENTIAL over
-  a Kraus list, and the extraction used here — `Classical.choose`, the same
-  device `CPM`'s own `comp` uses — is OPAQUE: MEASURED, `chanList (f ≫ g)` is a
-  `List (chanKappa (f ≫ g))` where `chanKappa (f ≫ g)` is an unreduced choice, so
-  the composite's presentation is NOT known to be `kronElems (chanList f)
-  (chanList g)` (`rfl` fails on the type). What both laws therefore need is
-  PRESENTATION-INDEPENDENCE of the Kronecker action: the tensor action of a
-  presentation must be shown to depend only on the channel ACTION. Specialised:
-  * `map_id` reduces to the IDENTITY-PRESENTATION LEMMA — for an ARBITRARY
-    presentation `(κs, K)` of the identity action on `Mat α α` (`∀ X,
-    chanApply αs κs K X = X`), the induced action
-    `chanApply (kronElems αs αs) (kronElems κs κs) (kron K K)` is the identity on
-    `Mat (α × α)`. True (expand along matrix units: Φ ⊗ Φ = Φ ⊗ id = id), but its
-    proof is a four-fold sum rearrangement this unit did not land.
-  * `map_comp` reduces to the same statement for ONE channel at a time: two
-    presentations of the same action induce the same Kronecker action. (The index
-    transposition that would then remain is `sumL_swap4`-shaped and ordinary;
-    the OBSTRUCTION is the descent, not the index.)
-  So `objOf`, `objOfCtx`, the tensor `tensor` clause as a FUNCTOR and the term
-  table stay out of this unit: the tensor is an arrow FAMILY with the right
-  action and the right TP witness, not yet a bifunctor. Every theorem below is
-  PROVED (rule 1's token ban is scanned over comments too, so this file does not
-  even name the two placeholder tokens): the deferral is a matter of what is
-  DECLARED, not of what is assumed.
+  WHAT S1c ADDS (§9, §10, §11) — THE OBSTRUCTION S1b NAMED IS CLOSED. S1b's finding
+  was that CPM's arrows are a SUBTYPE of an existential over Kraus lists, so the
+  extraction `Classical.choose` is opaque and BOTH functor laws needed
+  PRESENTATION-INDEPENDENCE of the Kronecker action. That independence is proved
+  here, and it is one lemma, not a four-fold sum rearrangement per law:
+
+  * §9 — THE CHOI FORM. `choi κs K b b' a a' = Σ_k K_k b a · conj (K_k b' a')` is
+    a presentation's four-index tensor; `chanApply_apply` reads the action as that
+    tensor summed against the state's ENTRIES, and `chanApply_matUnit` collapses
+    the sum at a MATRIX UNIT. So the Choi form IS the action at matrix units —
+    `choi_eq_action` — and `action_apply` reads an ARROW's action on an ARBITRARY
+    matrix from its own Choi form. Two presentations of the same action therefore
+    have the same Choi form, and the arrow's action is all a tensor law ever
+    consumes.
+  * §10 — THE TENSOR AT THE PRODUCT GRAIN. `prodAct` is the pointwise Kronecker on
+    the PRODUCT index `Fin m.dim × Fin p.dim`; `prodAct_apply_pairs` says its Choi
+    tensor is the PRODUCT of the two arrows' (`choi_kron`), `prodAct_id` and
+    `prodAct_comp` are the two action laws, and `choi_comp` is the composite's Choi
+    form. `kronArrow_prodAct` peels the `finProdFinEquiv` transport, so
+    `kronArrow_map_id` and `kronArrow_map_comp` are the product-grain laws plus one
+    cancellation — NO presentation is ever compared with another.
+  * §11 — THE BIFUNCTOR. `tensorFunctor : (ℕᵒᵖ ⥤ CPM) → (ℕᵒᵖ ⥤ CPM) → (ℕᵒᵖ ⥤ CPM)`
+    is the pointwise lift, and `tensorBifunctor : CPM × CPM ⥤ CPM` is the
+    `Functor` on mathlib's product category (`prod` supplies the instance, so the
+    bifunctor costs two lines on top of the laws). The `tensor` former's clause is
+    `tensorFunctor`: the object table's `tensor` dimension (`dimAt_tensor`) is the
+    product of the two clauses' dimensions at every level.
+
+  WHAT IS NOT HERE, AND WHY (a correction to the campaign's dependency order).
+  `objOf : Dcare.Ty → (ℕᵒᵖ ⥤ CPM)` and `objOfCtx` are NOT delivered, and the
+  reason is NOT the tensor. `Dcare.Ty` has a `trace` former, so a total `objOf`
+  needs a TRACE CLAUSE THAT IS A FUNCTOR, and a functor at those levels needs the
+  suffix-discard restriction to be a CHANNEL: a restriction `a ⟶ b` (`b ≤ a`) has
+  to map `Mat (Fin (traceDim a))` to `Mat (Fin (traceDim b))` trace-preservingly,
+  i.e. it must move the discarded summands' mass somewhere in the shorter level.
+  `Cpm.growContra_not_tp`'s shape is the warning: a DISCARD is not a channel, and a
+  trace-preserving discard has to RESET the mass, which is a different
+  construction from the presheaf's restriction. So the trace clause — the brief's
+  LAST item, priced as droppable — is on `objOf`'s critical path, not after it;
+  the object table's trace column stays `dimAt_trace` (the coproduct level family,
+  S1a's), and this file does not fake the clause with a channel that would satisfy
+  the functor laws without being the restriction.
 -/
 import Companion.PresheafCat
 import Cpm.Classical
@@ -203,8 +219,10 @@ namespace Companion
   arrows is `tensor_ops_tp` below — the lane's own TP law — and the functor
   that would carry it pointwise is S1b's (see the header). -/
 
-  /-- The tensor of two cells: the product of the dimensions. -/
-  def tensorObj (m m' : CPM) : CPM := ⟨m.dim * m'.dim⟩
+  /-- The tensor of two cells: the product of the dimensions. Declared `abbrev`
+  so that `tensorObj m p).dim` is `m.dim * p.dim` at the transparency the
+  `rewrite` tactic uses — the tensor laws below match on it. -/
+  abbrev tensorObj (m m' : CPM) : CPM := ⟨m.dim * m'.dim⟩
 
   /-- The tensor cell's dimension is the product — the clause the `tensor` former
   needs at the object grain. -/
@@ -636,5 +654,465 @@ namespace Companion
     rw [sumL_kron4 κs μs νs σs f, sumL_kron4 κs νs μs σs (fun a c b d => f a b c d)]
     refine sumL_map_congr (l := κs) (fun a _ => ?_)
     exact sumL_comm μs νs (fun b c => sumL (σs.map (fun d => f a b c d)))
+
+  /-! ## 9. The Choi form of a channel action
+
+  `chanApply` is written as `msuml` of sandwiches, which is the form `cpm_comp`
+  composes in. The tensor's laws need the OTHER form: the action read as a
+  four-index tensor against the state's ENTRIES. `choi` is that tensor for a
+  presentation, `chanApply_apply` is the bridge, and the payoff is
+  `choi_eq_action`: two presentations of the SAME action have the SAME Choi form,
+  because the Choi form is the action AT MATRIX UNITS. That identity is what the
+  tensor's two functor laws are blocked on (the header's S1b finding), and it is
+  proved here. -/
+
+  /-- The four-index (Choi) form of a Kraus presentation:
+  `Φ b b' a a' = Σ_k K_k b a · conj (K_k b' a')`. -/
+  def choi {κ α β : Type} (κs : List κ) (K : κ → Mat β α) (b b' : β) (a a' : α) : C :=
+    sumL (κs.map (fun k => C.mul (K k b a) (C.conj (K k b' a'))))
+
+  /-- The scalar reordering each Choi entry needs: `(x y) z = (x z) y`. -/
+  theorem mul_mul_swap (x y z : C) : C.mul (C.mul x y) z = C.mul (C.mul x z) y := by
+    rw [C.mul_assoc, C.mul_assoc, C.mul_comm y z]
+
+  /-- `(x y) (z w) = (x z) (y w)`. -/
+  theorem mul_mul_mul_mul (x y z w : C) :
+      C.mul (C.mul x y) (C.mul z w) = C.mul (C.mul x z) (C.mul y w) := by
+    rw [C.mul_assoc, C.mul_assoc, C.mul_left_comm y z w]
+
+  /-- One sandwich in Choi form: `Σ_{a,a'} Φ b b' a a' · X a a'`. -/
+  theorem kSandwich_apply {α β : Type} (αs : List α) (K : Mat β α) (X : Mat α α)
+      (b b' : β) :
+      kSandwich αs K X b b'
+        = sumL (αs.map (fun a' => sumL (αs.map
+            (fun a => C.mul (C.mul (K b a) (C.conj (K b' a'))) (X a a'))))) := by
+    simp only [kSandwich, mcomp, dagger]
+    refine sumL_map_congr (fun a' _ => ?_)
+    rw [sumL_map_mul_right (C.conj (K b' a')) αs (fun a => C.mul (K b a) (X a a'))]
+    exact sumL_map_congr (fun a _ => mul_mul_swap (K b a) (X a a') (C.conj (K b' a')))
+
+  /-- **`chanApply` in Choi form**, at the product grain: the action's entry
+  `(b, b')` is the Choi form summed against the state's entries. Each sandwich's
+  two `mcomp`s become sums (`kSandwich_apply`), the Kraus sum commutes past the
+  two index sums (`sumL_comm` twice), and the state's entry leaves the Kraus sum
+  (`sumL_map_mul_right`). -/
+  theorem chanApply_apply {κ α β : Type} (αs : List α) (κs : List κ)
+      (K : κ → Mat β α) (ρ : Mat α α) (b b' : β) :
+      chanApply αs κs K ρ b b'
+        = sumL (αs.map (fun a => sumL (αs.map (fun a' =>
+            C.mul (choi κs K b b' a a') (ρ a a'))))) := by
+    rw [chanApply, msuml_apply, map_map_apply]
+    simp only [kSandwich_apply]
+    -- Σ_k Σ_{a'} Σ_a g k a' a  ->  Σ_a Σ_{a'} Σ_k g k a' a
+    rw [sumL_map_congr (l := κs) (f := fun k => sumL (αs.map (fun a' => sumL (αs.map
+          (fun a => C.mul (C.mul (K k b a) (C.conj (K k b' a'))) (ρ a a'))))))
+        (g := fun k => sumL (αs.map (fun a => sumL (αs.map (fun a' =>
+          C.mul (C.mul (K k b a) (C.conj (K k b' a'))) (ρ a a'))))))
+        (fun k _ => sumL_comm αs αs (fun a' a =>
+          C.mul (C.mul (K k b a) (C.conj (K k b' a'))) (ρ a a')))]
+    rw [sumL_comm κs αs (fun k a => sumL (αs.map (fun a' =>
+      C.mul (C.mul (K k b a) (C.conj (K k b' a'))) (ρ a a'))))]
+    refine sumL_map_congr (fun a _ => ?_)
+    rw [sumL_comm κs αs (fun k a' => C.mul (C.mul (K k b a) (C.conj (K k b' a'))) (ρ a a'))]
+    refine sumL_map_congr (fun a' _ => ?_)
+    exact (sumL_map_mul_right (ρ a a') κs
+      (fun k => C.mul (K k b a) (C.conj (K k b' a')))).symm
+
+  /-- The matrix unit `E_{a a'}`. -/
+  def matUnit {α : Type} [DecidableEq α] (a a' : α) : Mat α α :=
+    fun x y => if x = a ∧ y = a' then C.one else C.zero
+
+  /-- `z · E_{a a'} x y`, as a nested `if` a sum can project with. -/
+  theorem mul_matUnit {α : Type} [DecidableEq α] (z : C) (x y a a' : α) :
+      C.mul z (matUnit a a' x y)
+        = if y = a' then (if x = a then z else C.zero) else C.zero := by
+    by_cases hx : x = a <;> by_cases hy : y = a' <;>
+      simp [matUnit, hx, hy, C.mul_zero, C.mul_one]
+
+  /-- **A two-index projection collapses**: summing `E_{a0 a0'}`'s entries against
+  `F` gives `F a0 a0'` on a nodup, complete enumeration. -/
+  theorem sum_pair_ite {α : Type} [DecidableEq α] (ls : List α) (hnd : ls.Nodup)
+      (hc : ∀ a, a ∈ ls)
+      (a0 a0' : α) (F : α → α → C) :
+      sumL (ls.map (fun a => sumL (ls.map (fun a' =>
+          C.mul (if a = a0 ∧ a' = a0' then C.one else C.zero) (F a a'))))) = F a0 a0' := by
+    refine Eq.trans (sumL_map_congr (l := ls) (f := fun a => sumL (ls.map (fun a' =>
+        C.mul (if a = a0 ∧ a' = a0' then C.one else C.zero) (F a a'))))
+      (g := fun a => sumL (ls.map (fun a' =>
+        if a' = a0' then (if a = a0 then F a a' else C.zero) else C.zero)))
+      (fun a _ => ?_)) ?_
+    · refine sumL_map_congr (fun a' _ => ?_)
+      by_cases ha : a = a0 <;> by_cases ha' : a' = a0' <;>
+        simp [ha, ha', C.one_mul, C.zero_mul]
+    · refine Eq.trans (sumL_map_congr (l := ls)
+        (g := fun a => if a = a0 then F a a0' else C.zero) (fun a _ => ?_)) ?_
+      · exact sumL_map_ite a0' (fun a' => if a = a0 then F a a' else C.zero) ls hnd (hc a0')
+      · exact sumL_map_ite a0 (fun a => F a a0') ls hnd (hc a0)
+
+  /-- **A channel at a matrix unit is its Choi form** — the presentation does not
+  show: `chanApply_apply` at `E_{a0 a0'}` and the projection collapse. -/
+  theorem chanApply_matUnit {κ α β : Type} [DecidableEq α] (αs : List α)
+      (hnd : αs.Nodup) (hc : ∀ a, a ∈ αs) (κs : List κ) (K : κ → Mat β α)
+      (a0 a0' : α) (b b' : β) :
+      chanApply αs κs K (matUnit a0 a0') b b' = choi κs K b b' a0 a0' := by
+    rw [chanApply_apply]
+    refine Eq.trans (sumL_map_congr (l := αs) (fun a _ => sumL_map_congr (l := αs)
+      (fun a' _ => C.mul_comm (choi κs K b b' a a') (matUnit a0 a0' a a')))) ?_
+    exact sum_pair_ite αs hnd hc a0 a0' (fun a a' => choi κs K b b' a a')
+
+  /-- **PRESENTATION-INDEPENDENCE, the core lemma.** An arrow's Choi form is the
+  arrow's ACTION at matrix units, so it does not depend on the presentation
+  `Classical.choose` returned: `choi_eq_action` reads the chosen Kraus list out,
+  and any other presentation of the same action has the same four-index tensor.
+  This is the statement S1b's finding priced as the tensor's obstruction. -/
+  theorem choi_eq_action {m n : CPM} (f : m ⟶ n) (b b' : Fin n.dim) (a a' : Fin m.dim) :
+      choi (chanList f) (chanOps f) b b' a a' = f.val (matUnit a a') b b' := by
+    rw [chanAction f]
+    exact (chanApply_matUnit (List.finRange m.dim) (List.nodup_finRange m.dim)
+      (fun a => List.mem_finRange a) (chanList f) (chanOps f) a a' b b').symm
+
+  /-- **An arrow's action on ANY matrix, in its Choi form** — the one lemma every
+  tensor law below is written against. -/
+  theorem action_apply {m n : CPM} (f : m ⟶ n) (M : Mat (Fin m.dim) (Fin m.dim))
+      (c c' : Fin n.dim) :
+      f.val M c c' = sumL ((List.finRange m.dim).map (fun a =>
+        sumL ((List.finRange m.dim).map (fun a' =>
+          C.mul (choi (chanList f) (chanOps f) c c' a a') (M a a'))))) := by
+    rw [chanAction f, chanApply_apply]
+  /-! ## 10. The product-grain tensor action and its Choi form
+
+  `prodAct` is the pointwise Kronecker of two arrows' chosen presentations, on the
+  PRODUCT index `Fin m.dim × Fin p.dim` (the lane's `kron` index type); `kronArrow`
+  is this action carried along `finProdFinEquiv`. The point of the section is
+  `prodAct_apply`: the tensor's Choi tensor is the PRODUCT of the two arrows'
+  Choi tensors, so — with `choi_eq_action` — the tensor action depends only on the
+  two ACTIONS and never on the presentations. -/
+
+  /-- The Kronecker product of two presentations' Choi forms is the Choi form of
+  the Kronecker list: `Φ_{K ⊗ L} = Φ_K ⊗ Φ_L` entrywise. -/
+  theorem choi_kron {κ μ α β γ δ : Type} (κs : List κ) (μs : List μ)
+      (K : κ → Mat β α) (L : μ → Mat γ δ) (b b' : β) (d d' : γ) (a a' : α) (c c' : δ) :
+      choi (kronElems κs μs) (fun r => kron (K r.1) (L r.2))
+          (b, d) (b', d') (a, c) (a', c')
+        = C.mul (choi κs K b b' a a') (choi μs L d d' c c') := by
+    simp only [choi, kron, C.conj_mul]
+    refine Eq.trans (sumL_map_congr (l := kronElems κs μs)
+      (f := fun r => C.mul (C.mul (K r.1 b a) (L r.2 d c))
+        (C.mul (C.conj (K r.1 b' a')) (C.conj (L r.2 d' c'))))
+      (g := fun r => C.mul (C.mul (K r.1 b a) (C.conj (K r.1 b' a')))
+        (C.mul (L r.2 d c) (C.conj (L r.2 d' c'))))
+      (fun r _ => mul_mul_mul_mul (K r.1 b a) (L r.2 d c)
+        (C.conj (K r.1 b' a')) (C.conj (L r.2 d' c')))) ?_
+    exact sumL_map_kronElems κs μs (fun k => C.mul (K k b a) (C.conj (K k b' a')))
+      (fun l => C.mul (L l d c) (C.conj (L l d' c')))
+
+  /-- **The product-grain tensor action**: the pointwise Kronecker of the two
+  arrows' chosen presentations, on the product index. -/
+  noncomputable def prodAct {m n p q : CPM} (f : m ⟶ n) (g : p ⟶ q) :
+      Mat (Fin m.dim × Fin p.dim) (Fin m.dim × Fin p.dim) →
+        Mat (Fin n.dim × Fin q.dim) (Fin n.dim × Fin q.dim) :=
+    fun ρ => chanApply (kronElems (List.finRange m.dim) (List.finRange p.dim))
+      (kronElems (chanList f) (chanList g))
+      (fun r => kron (chanOps f r.1) (chanOps g r.2)) ρ
+
+  /-- **The tensor's Choi form is the product of the two Choi forms** — the entry
+  formula every tensor law below is read off. -/
+  theorem prodAct_apply {m n p q : CPM} (f : m ⟶ n) (g : p ⟶ q)
+      (ρ : Mat (Fin m.dim × Fin p.dim) (Fin m.dim × Fin p.dim))
+      (b b' : Fin n.dim) (d d' : Fin q.dim) :
+      prodAct f g ρ (b, d) (b', d')
+        = sumL ((List.finRange m.dim).map (fun a =>
+            sumL ((List.finRange m.dim).map (fun a' =>
+              sumL ((List.finRange p.dim).map (fun c =>
+                sumL ((List.finRange p.dim).map (fun c' =>
+                  C.mul (C.mul (choi (chanList f) (chanOps f) b b' a a')
+                              (choi (chanList g) (chanOps g) d d' c c'))
+                        (ρ (a, c) (a', c')))))))))) := by
+    rw [prodAct, chanApply_apply, ← sumL_map_kronElems_flat]
+    refine Eq.trans (sumL_map_congr (l := kronElems (kronElems (List.finRange m.dim)
+        (List.finRange p.dim)) (kronElems (List.finRange m.dim) (List.finRange p.dim)))
+      (fun P _ => congrArg (fun z => C.mul z (ρ P.1 P.2))
+        (choi_kron (chanList f) (chanList g) (chanOps f) (chanOps g)
+          b b' d d' P.1.1 P.2.1 P.1.2 P.2.2))) ?_
+    refine Eq.trans (sumL_kron4 (List.finRange m.dim) (List.finRange p.dim)
+      (List.finRange m.dim) (List.finRange p.dim)
+      (fun a c a' c' => C.mul (C.mul (choi (chanList f) (chanOps f) b b' a a')
+        (choi (chanList g) (chanOps g) d d' c c')) (ρ (a, c) (a', c')))) ?_
+    refine sumL_map_congr (l := List.finRange m.dim) (fun a _ => ?_)
+    exact sumL_comm (List.finRange p.dim) (List.finRange m.dim)
+      (fun c a' => sumL ((List.finRange p.dim).map (fun c' =>
+        C.mul (C.mul (choi (chanList f) (chanOps f) b b' a a')
+          (choi (chanList g) (chanOps g) d d' c c')) (ρ (a, c) (a', c')))))
+  /-- The two orientations of the projection condition: `a = a0` (sum variable
+  first) and `a0 = a` (target first) are the same scalar. -/
+  theorem ite_pair_eq {α : Type} [DecidableEq α] (a a' a0 a0' : α) :
+      (if a = a0 ∧ a' = a0' then C.one else C.zero)
+        = (if a0 = a ∧ a0' = a' then C.one else C.zero) := by
+    by_cases h : a = a0 <;> by_cases h' : a' = a0' <;> simp [h, h', eq_comm]
+
+  /-- `sum_pair_ite` in the target-first orientation — the form the identity
+  arrow's Choi entries take (`matUnit a a' b b'`). -/
+  theorem sum_pair_ite_rev {α : Type} [DecidableEq α] (ls : List α) (hnd : ls.Nodup)
+      (hc : ∀ a, a ∈ ls) (a0 a0' : α) (F : α → α → C) :
+      sumL (ls.map (fun a => sumL (ls.map (fun a' =>
+          C.mul (if a0 = a ∧ a0' = a' then C.one else C.zero) (F a a'))))) = F a0 a0' := by
+    refine Eq.trans (sumL_map_congr (l := ls) (fun a _ => sumL_map_congr (l := ls)
+      (fun a' _ => congrArg (fun z => C.mul z (F a a')) (ite_pair_eq a a' a0 a0').symm))) ?_
+    exact sum_pair_ite ls hnd hc a0 a0' F
+
+  /-- **The identity's tensor is the identity**: `prodAct` at two identity
+  arrows is the identity ACTION on the product index. Both Choi forms are the
+  matrix unit's (`choi_eq_action` at `𝟙`), and the four index sums collapse. -/
+  theorem prodAct_id (m p : CPM)
+      (σ : Mat (Fin m.dim × Fin p.dim) (Fin m.dim × Fin p.dim)) :
+      prodAct (𝟙 m) (𝟙 p) σ = σ := by
+    funext bd bd'
+    obtain ⟨b, d⟩ := bd
+    obtain ⟨b', d'⟩ := bd'
+    rw [prodAct_apply]
+    have hf : ∀ (a a' : Fin m.dim), choi (chanList (𝟙 m)) (chanOps (𝟙 m)) b b' a a'
+        = if b = a ∧ b' = a' then C.one else C.zero := by
+      intro a a'
+      rw [choi_eq_action]
+      show matUnit a a' b b' = (if b = a ∧ b' = a' then C.one else C.zero)
+      rfl
+    have hg : ∀ (c c' : Fin p.dim), choi (chanList (𝟙 p)) (chanOps (𝟙 p)) d d' c c'
+        = if d = c ∧ d' = c' then C.one else C.zero := by
+      intro c c'
+      rw [choi_eq_action]
+      show matUnit c c' d d' = (if d = c ∧ d' = c' then C.one else C.zero)
+      rfl
+    simp only [hf, hg]
+    have hstep : ∀ (a a' : Fin m.dim),
+        sumL ((List.finRange p.dim).map (fun c => sumL ((List.finRange p.dim).map (fun c' =>
+          C.mul (C.mul (if b = a ∧ b' = a' then C.one else C.zero)
+                    (if d = c ∧ d' = c' then C.one else C.zero)) (σ (a, c) (a', c'))))))
+        = C.mul (if b = a ∧ b' = a' then C.one else C.zero) (σ (a, d) (a', d')) := by
+      intro a a'
+      refine Eq.trans (sumL_map_congr (l := List.finRange p.dim)
+        (f := fun c => sumL ((List.finRange p.dim).map (fun c' =>
+          C.mul (C.mul (if b = a ∧ b' = a' then C.one else C.zero)
+                    (if d = c ∧ d' = c' then C.one else C.zero)) (σ (a, c) (a', c')))))
+        (g := fun c => C.mul (if b = a ∧ b' = a' then C.one else C.zero)
+          (sumL ((List.finRange p.dim).map (fun c' =>
+            C.mul (if d = c ∧ d' = c' then C.one else C.zero) (σ (a, c) (a', c'))))))
+        (fun c _ => ?_)) ?_
+      · refine Eq.trans (sumL_map_congr (l := List.finRange p.dim)
+          (f := fun c' => C.mul (C.mul (if b = a ∧ b' = a' then C.one else C.zero)
+              (if d = c ∧ d' = c' then C.one else C.zero)) (σ (a, c) (a', c')))
+          (g := fun c' => C.mul (if b = a ∧ b' = a' then C.one else C.zero)
+            (C.mul (if d = c ∧ d' = c' then C.one else C.zero) (σ (a, c) (a', c'))))
+          (fun c' _ => C.mul_assoc _ _ _)) ?_
+        exact (sumL_map_mul_left (if b = a ∧ b' = a' then C.one else C.zero)
+          (List.finRange p.dim) (fun c' =>
+            C.mul (if d = c ∧ d' = c' then C.one else C.zero) (σ (a, c) (a', c')))).symm
+      · refine Eq.trans (sumL_map_mul_left (if b = a ∧ b' = a' then C.one else C.zero)
+          (List.finRange p.dim) (fun c => sumL ((List.finRange p.dim).map (fun c' =>
+            C.mul (if d = c ∧ d' = c' then C.one else C.zero) (σ (a, c) (a', c')))))).symm ?_
+        exact congrArg (fun z => C.mul (if b = a ∧ b' = a' then C.one else C.zero) z)
+          (sum_pair_ite_rev (List.finRange p.dim) (List.nodup_finRange p.dim)
+            (fun c => List.mem_finRange c) d d' (fun c c' => σ (a, c) (a', c')))
+    refine Eq.trans (sumL_map_congr (l := List.finRange m.dim)
+      (fun a _ => sumL_map_congr (l := List.finRange m.dim) (fun a' _ => hstep a a'))) ?_
+    exact sum_pair_ite_rev (List.finRange m.dim) (List.nodup_finRange m.dim)
+      (fun a => List.mem_finRange a) b b' (fun a a' => σ (a, d) (a', d'))
+  /-- **`kronArrow` is `prodAct` carried along `finProdFinEquiv`** — the bridge
+  between the arrow S1b built and the product-grain action the laws are read
+  off. -/
+  theorem kronArrow_prodAct {M N P Q : CPM} (f : M ⟶ N) (g : P ⟶ Q)
+      (ρ : Mat (Fin (tensorObj M P).dim) (Fin (tensorObj M P).dim)) :
+      (kronArrow f g).val ρ =
+        matConj (finProdFinEquiv) (finProdFinEquiv)
+          (prodAct f g (matConj (finProdFinEquiv).symm (finProdFinEquiv).symm ρ)) := rfl
+
+  /-- **`map_id`**: the tensor of two identities IS the identity arrow. -/
+  theorem kronArrow_map_id (M P : CPM) : kronArrow (𝟙 M) (𝟙 P) = 𝟙 (tensorObj M P) := by
+    refine Subtype.ext ?_
+    funext ρ
+    rw [kronArrow_prodAct, prodAct_id]
+    exact matConj_matConj_symm _ _ ρ
+  /-- The product-grain Choi entry of a pair of arrows:
+  `Φf b b' P · Φg d d' P'`. -/
+  noncomputable def kronChoi {m n p q : CPM} (f : m ⟶ n) (g : p ⟶ q) (b b' : Fin n.dim) (d d' : Fin q.dim)
+      (P P' : Fin m.dim × Fin p.dim) : C :=
+    C.mul (choi (chanList f) (chanOps f) b b' P.1 P'.1)
+          (choi (chanList g) (chanOps g) d d' P.2 P'.2)
+
+  /-- One CONTRACTED Choi pair: `Φh c c' mid · Φf mid a a'` over the middle index
+  pair `mid`. The composite's Choi form is the sum of these. -/
+  noncomputable def kronFactor {m n r : CPM} (f : m ⟶ n) (h : n ⟶ r)
+      (c c' : Fin r.dim) (a a' : Fin m.dim) (mid : Fin n.dim × Fin n.dim) : C :=
+    C.mul (choi (chanList h) (chanOps h) c c' mid.1 mid.2)
+          (choi (chanList f) (chanOps f) mid.1 mid.2 a a')
+
+  /-- **`choi_comp`**: the composite arrow's Choi form is the two Choi forms
+  contracted over the middle index — the law the tensor's `map_comp` consumes.
+  It is read off the ACTIONS (`action_apply`) and `choi_eq_action`, so no
+  presentation is ever compared with another. -/
+  theorem choi_comp {m n r : CPM} (f : m ⟶ n) (h : n ⟶ r)
+      (c c' : Fin r.dim) (a a' : Fin m.dim) :
+      choi (chanList (f ≫ h)) (chanOps (f ≫ h)) c c' a a'
+        = sumL ((kronElems (List.finRange n.dim) (List.finRange n.dim)).map
+            (fun q => kronFactor f h c c' a a' q)) := by
+    rw [choi_eq_action, channel_comp_apply, action_apply h]
+    simp only [kronFactor]
+    refine Eq.trans (sumL_map_congr (l := List.finRange n.dim) (fun b _ =>
+      sumL_map_congr (l := List.finRange n.dim) (fun b' _ =>
+        congrArg (fun z => C.mul (choi (chanList h) (chanOps h) c c' b b') z)
+          (choi_eq_action f b b' a a').symm))) ?_
+    exact (sumL_map_kronElems_flat (List.finRange n.dim) (List.finRange n.dim)
+      (fun b b' => C.mul (choi (chanList h) (chanOps h) c c' b b')
+        (choi (chanList f) (chanOps f) b b' a a'))).symm
+
+  /-- **The tensor's Choi form, at the pair-of-pairs grain** — the same content as
+  `prodAct_apply`, in the enumeration the composition law contracts over. -/
+  theorem prodAct_apply_pairs {m n p q : CPM} (f : m ⟶ n) (g : p ⟶ q)
+      (ρ : Mat (Fin m.dim × Fin p.dim) (Fin m.dim × Fin p.dim))
+      (b b' : Fin n.dim) (d d' : Fin q.dim) :
+      prodAct f g ρ (b, d) (b', d')
+        = sumL ((kronElems (kronElems (List.finRange m.dim) (List.finRange p.dim))
+              (kronElems (List.finRange m.dim) (List.finRange p.dim))).map
+            (fun P => C.mul (kronChoi f g b b' d d' P.1 P.2) (ρ P.1 P.2))) := by
+    rw [prodAct, chanApply_apply, ← sumL_map_kronElems_flat]
+    refine sumL_map_congr (fun P _ => ?_)
+    rw [kronChoi, choi_kron (chanList f) (chanList g) (chanOps f) (chanOps g)
+      b b' d d' P.1.1 P.2.1 P.1.2 P.2.2]
+
+  /-- The four-factor association the composition law needs:
+  `(a b) ((c d) e) = ((a c) (b d)) e`. -/
+  theorem mul_quad_assoc (a b c d e : C) :
+      C.mul (C.mul a b) (C.mul (C.mul c d) e)
+        = C.mul (C.mul (C.mul a c) (C.mul b d)) e := by
+    rw [← C.mul_assoc, mul_mul_mul_mul a b c d, C.mul_assoc]
+
+  /-- **The contraction at the heart of `map_comp`**: the sum over the middle
+  pair-of-pairs factors into the two composites' Choi forms. `sumL_swap4` moves
+  the interleaved index pairs apart, `sumL_map_kronElems` factors the sum, and
+  `choi_comp` reads each factor as a composite. -/
+  theorem sum_choi_factor {m n r p q s : CPM} (f : m ⟶ n) (h : n ⟶ r)
+      (g : p ⟶ q) (k : q ⟶ s) (c c' : Fin r.dim) (e e' : Fin s.dim)
+      (a a' : Fin m.dim) (b b' : Fin p.dim) :
+      sumL ((kronElems (kronElems (List.finRange n.dim) (List.finRange q.dim))
+          (kronElems (List.finRange n.dim) (List.finRange q.dim))).map (fun Q =>
+          C.mul (kronFactor f h c c' a a' (Q.1.1, Q.2.1))
+                (kronFactor g k e e' b b' (Q.1.2, Q.2.2))))
+        = C.mul (choi (chanList (f ≫ h)) (chanOps (f ≫ h)) c c' a a')
+                (choi (chanList (g ≫ k)) (chanOps (g ≫ k)) e e' b b') := by
+    rw [sumL_swap4 (List.finRange n.dim) (List.finRange q.dim)
+      (List.finRange n.dim) (List.finRange q.dim)
+      (fun x y z w => C.mul (kronFactor f h c c' a a' (x, z))
+        (kronFactor g k e e' b b' (y, w)))]
+    rw [sumL_map_kronElems (kronElems (List.finRange n.dim) (List.finRange n.dim))
+      (kronElems (List.finRange q.dim) (List.finRange q.dim))
+      (fun p1 => kronFactor f h c c' a a' p1)
+      (fun p2 => kronFactor g k e e' b b' p2)]
+    rw [← choi_comp f h c c' a a', ← choi_comp g k e e' b b']
+
+  /-- **`map_comp` at the product grain**: the pointwise tensor is functorial in
+  both arguments. Both sides are Choi contractions (`prodAct_apply_pairs`), the
+  outer product distributes, the two sums commute, `sum_choi_factor` contracts
+  the middle, and `choi_comp` is where the composites enter. No presentation is
+  compared with another: every step is either a sum law or `choi_eq_action`. -/
+  theorem prodAct_comp {m n r p q s : CPM} (f : m ⟶ n) (h : n ⟶ r)
+      (g : p ⟶ q) (k : q ⟶ s)
+      (σ : Mat (Fin m.dim × Fin p.dim) (Fin m.dim × Fin p.dim)) :
+      prodAct h k (prodAct f g σ) = prodAct (f ≫ h) (g ≫ k) σ := by
+    funext cd cd'
+    obtain ⟨c, e⟩ := cd
+    obtain ⟨c', e'⟩ := cd'
+    rw [prodAct_apply_pairs]
+    trans sumL ((kronElems (kronElems (List.finRange n.dim) (List.finRange q.dim))
+        (kronElems (List.finRange n.dim) (List.finRange q.dim))).map (fun Q =>
+          sumL ((kronElems (kronElems (List.finRange m.dim) (List.finRange p.dim))
+            (kronElems (List.finRange m.dim) (List.finRange p.dim))).map (fun P =>
+              C.mul (kronChoi h k c c' e e' Q.1 Q.2)
+                    (C.mul (kronChoi f g Q.1.1 Q.2.1 Q.1.2 Q.2.2 P.1 P.2) (σ P.1 P.2))))))
+    · exact sumL_map_congr (fun Q _ => by
+        rw [prodAct_apply_pairs f g σ Q.1.1 Q.2.1 Q.1.2 Q.2.2]
+        exact sumL_map_mul_left _ _ _)
+    trans sumL ((kronElems (kronElems (List.finRange m.dim) (List.finRange p.dim))
+        (kronElems (List.finRange m.dim) (List.finRange p.dim))).map (fun P =>
+          sumL ((kronElems (kronElems (List.finRange n.dim) (List.finRange q.dim))
+            (kronElems (List.finRange n.dim) (List.finRange q.dim))).map (fun Q =>
+              C.mul (kronChoi h k c c' e e' Q.1 Q.2)
+                    (C.mul (kronChoi f g Q.1.1 Q.2.1 Q.1.2 Q.2.2 P.1 P.2) (σ P.1 P.2))))))
+    · exact sumL_comm
+        (kronElems (kronElems (List.finRange n.dim) (List.finRange q.dim))
+          (kronElems (List.finRange n.dim) (List.finRange q.dim)))
+        (kronElems (kronElems (List.finRange m.dim) (List.finRange p.dim))
+          (kronElems (List.finRange m.dim) (List.finRange p.dim)))
+        (fun Q P => C.mul (kronChoi h k c c' e e' Q.1 Q.2)
+          (C.mul (kronChoi f g Q.1.1 Q.2.1 Q.1.2 Q.2.2 P.1 P.2) (σ P.1 P.2)))
+    trans sumL ((kronElems (kronElems (List.finRange m.dim) (List.finRange p.dim))
+        (kronElems (List.finRange m.dim) (List.finRange p.dim))).map
+      (fun P => C.mul (kronChoi (f ≫ h) (g ≫ k) c c' e e' P.1 P.2) (σ P.1 P.2)))
+    · exact sumL_map_congr (fun P _ => by
+        trans sumL ((kronElems (kronElems (List.finRange n.dim) (List.finRange q.dim))
+            (kronElems (List.finRange n.dim) (List.finRange q.dim))).map (fun Q =>
+              C.mul (C.mul (kronFactor f h c c' P.1.1 P.2.1 (Q.1.1, Q.2.1))
+                          (kronFactor g k e e' P.1.2 P.2.2 (Q.1.2, Q.2.2)))
+                    (σ P.1 P.2)))
+        · exact sumL_map_congr (fun Q _ => by
+            rw [kronChoi, kronChoi, kronFactor, kronFactor]
+            exact mul_quad_assoc (choi (chanList h) (chanOps h) c c' Q.1.1 Q.2.1)
+              (choi (chanList k) (chanOps k) e e' Q.1.2 Q.2.2)
+              (choi (chanList f) (chanOps f) Q.1.1 Q.2.1 P.1.1 P.2.1)
+              (choi (chanList g) (chanOps g) Q.1.2 Q.2.2 P.1.2 P.2.2) (σ P.1 P.2))
+        exact (sumL_map_mul_right (σ P.1 P.2) (kronElems
+          (kronElems (List.finRange n.dim) (List.finRange q.dim))
+          (kronElems (List.finRange n.dim) (List.finRange q.dim))) (fun Q =>
+            C.mul (kronFactor f h c c' P.1.1 P.2.1 (Q.1.1, Q.2.1))
+                  (kronFactor g k e e' P.1.2 P.2.2 (Q.1.2, Q.2.2)))).symm ▸
+          congrArg (fun z => C.mul z (σ P.1 P.2))
+            (sum_choi_factor f h g k c c' e e' P.1.1 P.2.1 P.1.2 P.2.2))
+    · exact (prodAct_apply_pairs (f ≫ h) (g ≫ k) σ c c' e e').symm
+  section
+  -- The two `prodAct` transports are large terms; the default heartbeat budget
+  -- is not enough to unify them in one `rewrite` chain.
+  set_option maxHeartbeats 1200000
+  /-- **`map_comp`**: the tensor of two composites IS the composite of the two
+  tensors. The three `finProdFinEquiv` transports peel off against each other
+  (`matConj_symm_matConj`), leaving `prodAct_comp` — so this law, like `map_id`,
+  is decided entirely at the product grain. -/
+  theorem kronArrow_map_comp {m n r p q s : CPM} (f : m ⟶ n) (h : n ⟶ r)
+      (g : p ⟶ q) (k : q ⟶ s) :
+      kronArrow f g ≫ kronArrow h k = kronArrow (f ≫ h) (g ≫ k) := by
+    refine Subtype.ext ?_
+    funext ρ
+    rw [channel_comp_apply]
+    rw [kronArrow_prodAct (M := m) (N := n) (P := p) (Q := q)]
+    rw [kronArrow_prodAct (M := n) (N := r) (P := q) (Q := s)]
+    rw [matConj_symm_matConj]
+    rw [prodAct_comp]
+    rw [kronArrow_prodAct (M := m) (N := r) (P := p) (Q := s)]
+
+  end
+
+  /-- **The pointwise tensor of two presheaves**: objects are the tensor cells
+  levelwise, arrows are the Kronecker arrows. Both functor laws are the `kronArrow`
+  laws above, used levelwise. -/
+  noncomputable def tensorFunctor (F G : ℕᵒᵖ ⥤ CPM) : ℕᵒᵖ ⥤ CPM where
+    obj n := tensorObj (F.obj n) (G.obj n)
+    map f := kronArrow (F.map f) (G.map f)
+    map_id n := by
+      rw [F.map_id, G.map_id]
+      exact kronArrow_map_id (F.obj n) (G.obj n)
+    map_comp {_ _ _} f g := by
+      rw [F.map_comp, G.map_comp]
+      exact (kronArrow_map_comp (F.map f) (F.map g) (G.map f) (G.map g)).symm
+
+  /-- **The tensor is a BIFUNCTOR on `CPM`** — `Functor (CPM × CPM) CPM`, which
+  mathlib's product category supplies the structure for at no cost. This is the
+  shape the object table's `tensor` clause wants; `tensorFunctor` above is its
+  pointwise lift to `[ωᵒᵖ, CPM]`. -/
+  noncomputable def tensorBifunctor : CPM × CPM ⥤ CPM where
+    obj X := tensorObj X.1 X.2
+    map f := kronArrow f.1 f.2
+    map_id X := kronArrow_map_id X.1 X.2
+    map_comp {_ _ _} f g := (kronArrow_map_comp f.1 g.1 f.2 g.2).symm
+
+  /-- Every level of the tensor of two presheaves is the tensor of their levels. -/
+  theorem tensorFunctor_obj (F G : ℕᵒᵖ ⥤ CPM) (n : ℕᵒᵖ) :
+      (tensorFunctor F G).obj n = tensorObj (F.obj n) (G.obj n) := rfl
 
 end Companion

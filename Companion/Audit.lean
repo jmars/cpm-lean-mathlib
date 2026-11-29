@@ -126,3 +126,29 @@ import Companion.Ind
 #print axioms Companion.sumL_pair_map
 #print axioms Companion.sumL_kron4
 #print axioms Companion.sumL_swap4
+
+/-! ## S1c — the Choi form, the tensor's two action laws, and the bifunctor -/
+
+#print axioms Companion.mul_mul_swap
+#print axioms Companion.mul_mul_mul_mul
+#print axioms Companion.kSandwich_apply
+#print axioms Companion.chanApply_apply
+#print axioms Companion.mul_matUnit
+#print axioms Companion.sum_pair_ite
+#print axioms Companion.chanApply_matUnit
+#print axioms Companion.choi_eq_action
+#print axioms Companion.action_apply
+#print axioms Companion.choi_kron
+#print axioms Companion.prodAct_apply
+#print axioms Companion.ite_pair_eq
+#print axioms Companion.sum_pair_ite_rev
+#print axioms Companion.prodAct_id
+#print axioms Companion.kronArrow_prodAct
+#print axioms Companion.kronArrow_map_id
+#print axioms Companion.choi_comp
+#print axioms Companion.prodAct_apply_pairs
+#print axioms Companion.mul_quad_assoc
+#print axioms Companion.sum_choi_factor
+#print axioms Companion.prodAct_comp
+#print axioms Companion.kronArrow_map_comp
+#print axioms Companion.tensorFunctor_obj
