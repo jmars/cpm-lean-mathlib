@@ -318,10 +318,20 @@ namespace Companion
 
   /-! ## 5. The whole table at the dimension grain
 
-  `dimAt n T` is the dimension of `T`'s object at level `n`. It is the interface
-  an `objOf : Dcare.Ty → (ℕᵒᵖ ⥤ CPM)` has to agree with, and every clause of it
-  that this file implements is tied to its functor by a theorem below. The
-  level argument is what makes `later` land: `▷T` at `n` is `T` at `n+1`. -/
+  `dimAt n T` is the dimension of `T`'s object at level `n`, and every clause of it
+  that this file implements is tied to its functor by a theorem below. The level
+  argument is what makes `later` land: `▷T` at `n` is `T` at `n+1`.
+
+  THE INTERFACE MOVED, IN ONE COLUMN (§12-§14 below). S1a wrote this as the table an
+  `objOf` "has to agree with"; the campaign's trace decision (ledger #1417) does not
+  keep `trace`'s column: `dimAt`'s `trace` row is the GROWING family whose
+  suffix-discard is not a channel, so §12 replaces it with the constant tower and
+  §13's `dimOf` is the delivered table. `dimAt` is kept as the record of the
+  rejected reading and as the dimension arithmetic the tensor/coproduct lemmas use
+  (`traceSummand_eq_tensorPow`, `trace_level_coproduct`); it is NOT the interface
+  `objOf` agrees with. The clauses agree former by former except the `trace` one
+  (an observation, not a theorem here: stated as a lemma it would need a `trace`-free
+  predicate over `Dcare.Ty`). -/
 
   /-- The object table, at the dimension grain, level-indexed. -/
   def dimAt (n : ℕ) : Dcare.Ty → ℕ
