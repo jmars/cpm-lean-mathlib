@@ -18,6 +18,7 @@ import Companion.CPMCat
 import Companion.PresheafCat
 import Companion.DenoteObj
 import Companion.Denote
+import Companion.DenoteCtx
 import Companion.Ind
 
 /-! ## Companion/Complex.lean — the scalar bridge and its entrywise lift -/
@@ -180,3 +181,21 @@ and the context table (S2's object side) -/
 
 #print axioms Companion.denote_obj_effect
 #print axioms Companion.denote_app_fence
+
+/-! ## Companion/DenoteCtx.lean — WALL A's cell-level coherences -/
+
+#print axioms Companion.permMat_apply
+#print axioms Companion.permMat_sandwich
+#print axioms Companion.permMat_tp
+#print axioms Companion.permChan_val
+#print axioms Companion.permChan_trans
+#print axioms Companion.permChan_refl
+#print axioms Companion.braidChan_braid
+#print axioms Companion.ctxDim_nil
+#print axioms Companion.ctxDim_singleton
+#print axioms Companion.ctxDim_cons_cons
+#print axioms Companion.objOfCtx_obj
+#print axioms Companion.ctxAppend_nil
+#print axioms Companion.ctxAppend_singleton_nil
+#print axioms Companion.ctxAppend_singleton_cons
+#print axioms Companion.ctxAppend_cons_cons
