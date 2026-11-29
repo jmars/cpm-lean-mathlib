@@ -31,7 +31,10 @@ exited with code 1`) and mathlib's olean cache is **dead** (the Cache tool needs
   (`scripts/companion-fetch.sh`, ~39 MB, ~7 s), extracted into `.lake/packages/<name>/`;
 * they are declared as **path requires** in `lakefile.toml` — which also overrides mathlib's own
   git requires, so `lake update` resolves with zero git and writes an all-path
-  `lake-manifest.json` (committed, 10 entries, no `"type": "git"`);
+  `lake-manifest.json` (committed, 11 entries, no `"type": "git"`) — the eleventh
+  being `Dcare` (`../dcare/lean`), the care calculus's own syntax, which
+  `Companion/DenoteObj.lean` imports so that the object table is indexed by
+  `Dcare.Ty` rather than by a mirrored copy of the ten formers;
 * the import closure is **built from source once**: 3049 targets, 788 s on 32 cores, 3.4 GB.
   Afterwards every compile is seconds. `.lake/` is gitignored and never committed.
 
@@ -39,7 +42,7 @@ exited with code 1`) and mathlib's olean cache is **dead** (the Cache tool needs
 succeeded. The fetch script therefore treats the *manifest* as the verdict, not the exit code.
 
 The relative-path require into `.lake/packages/` was the plan's one unmeasured projection; it is
-MEASURED to work here (`lake update` → `10 path requires resolved, 0 git`). The documented
+MEASURED to work here (`lake update` → `11 path requires resolved, 0 git`). The documented
 fallback (extract under `upstream/<name>/` instead) was therefore not needed and is not in the
 tree.
 

@@ -2,7 +2,7 @@
 # public lane's rule 6 hashes every file under cpm-lean/, so a companion file
 # there would couple the public manifest to every companion edit.
 #
-# TEN path requires and ZERO git requires. lake's own git is REFUSED in this
+# ELEVEN path requires and ZERO git requires. lake's own git is REFUSED in this
 # container (MEASURED: `lake update` on a git require → "external command 'git'
 # exited with code 1"), so mathlib and its eight dependencies arrive as tarballs
 # at pinned commits, extracted into .lake/packages/<name>/ by
@@ -10,9 +10,15 @@
 # also overrides mathlib's own git requires. `lake update` then resolves with no
 # git at all and writes an all-path lake-manifest.json (committed).
 #
-# Rule 2 of scripts/companion-check.sh pins this shape: exactly ten
+# Rule 2 of scripts/companion-check.sh pins this shape: exactly eleven
 # [[require]] blocks, no url/rev/inputRev anywhere, no "type": "git" in the
 # manifest.
+
+# The eleventh require is `Dcare` (the derivation-of-care formalization, a
+# sibling lane): Companion/DenoteObj.lean indexes the object table by
+# `Dcare.Ty`, so the calculus's own type declaration is imported rather than
+# mirrored. It is path-only like the other ten, and it costs nothing upstream —
+# `Dcare.Syntax` has no imports at all.
 name = "CpmCompanion"
 version = "0.1.0"
 defaultTargets = ["Companion"]
@@ -72,3 +78,12 @@ path = ".lake/packages/plausible"
 [[require]]
 name = "Cli"
 path = ".lake/packages/Cli"
+
+# The calculus's own syntax, imported (never duplicated): `objOf` is indexed by
+# `Dcare.Ty`. The lane root is `dcare/lean`, whose `[[lean_lib]]` is the whole
+# `Dcare` library; only `Dcare.Syntax` is in the companion's import closure, and
+# that module has NO imports and no `sorry`, so the offline build pays one
+# module, not the statement spike's 31.
+[[require]]
+name = "Dcare"
+path = "../dcare/lean"

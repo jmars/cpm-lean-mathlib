@@ -8,6 +8,10 @@ and its union `Ind.lim ℕ growFun` as an object of `Ind CPM`.
 `Companion/PresheafCat.lean` (S0 of the QGDT denotation campaign) is the third
 piece: the public lane's hand-rolled presheaves on ω, read as mathlib functors
 `ℕᵒᵖ ⥤ CPM`, with `▷` as precomposition with the successor.
+`Companion/DenoteObj.lean` (S1a of the same campaign) is the object table of the
+care calculus's ten type formers at the dimension grain, plus every clause that
+needs no bifunctor: the constants, `▷`, the constant tower, the Choi carrier as
+an object, the tensor's TP law, and the trace's coproduct level family.
 
 The imports below are the closure U3/U4 build on: they are here at U1 so that
 this lane's first `lake build` is the one-time from-source closure build
@@ -22,6 +26,7 @@ import Companion.Complex
 import Companion.ChoiComplex
 import Companion.CPMCat
 import Companion.PresheafCat
+import Companion.DenoteObj
 import Companion.Ind
 
 namespace Companion

@@ -16,6 +16,7 @@ import Companion.Complex
 import Companion.ChoiComplex
 import Companion.CPMCat
 import Companion.PresheafCat
+import Companion.DenoteObj
 import Companion.Ind
 
 /-! ## Companion/Complex.lean — the scalar bridge and its entrywise lift -/
@@ -79,3 +80,27 @@ import Companion.Ind
 #print axioms Companion.isTP_matConj
 #print axioms Companion.toFunctor_shiftP_obj
 #print axioms Companion.toFunctor_shiftP
+
+#print axioms Companion.constFun_obj
+#print axioms Companion.constFun_map_apply
+#print axioms Companion.laterFun_obj
+#print axioms Companion.streamFun_obj
+#print axioms Companion.knower_clause_classical
+#print axioms Companion.tensorObj_dim
+#print axioms Companion.tensorPow_dim
+#print axioms Companion.tensor_ops_tp
+#print axioms Companion.traceDim_zero
+#print axioms Companion.trace_level_coproduct
+#print axioms Companion.traceSummand_eq_tensorPow
+#print axioms Companion.copair_ops_tp
+#print axioms Companion.dimAt_unit
+#print axioms Companion.dimAt_content
+#print axioms Companion.dimAt_knower
+#print axioms Companion.dimAt_later
+#print axioms Companion.dimAt_tensor
+#print axioms Companion.dimAt_arrow
+#print axioms Companion.dimAt_stream
+#print axioms Companion.dimAt_trace
+#print axioms Companion.dimAt_unit_eq
+#print axioms Companion.dimAt_content_eq
+#print axioms Companion.dimAt_content_shift

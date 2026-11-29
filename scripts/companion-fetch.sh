@@ -14,7 +14,7 @@
 # not re-extracted, so a re-run is cheap and a reviewer can re-run it safely.
 #
 # EXIT: 0 only if every sentinel in scripts/companion-pins.txt matches AND
-# lake-manifest.json is all-path with the ten requires.
+# lake-manifest.json is all-path with the eleven requires.
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -109,14 +109,14 @@ python3 - <<'PY'
 import json, sys
 p = json.load(open('lake-manifest.json'))
 pkgs = p.get('packages', [])
-if len(pkgs) != 10:
-    print(f"FAIL: companion-fetch: lake-manifest.json has {len(pkgs)} packages, expected 10")
+if len(pkgs) != 11:
+    print(f"FAIL: companion-fetch: lake-manifest.json has {len(pkgs)} packages, expected 11")
     sys.exit(1)
 git = [x['name'] for x in pkgs if x.get('type') == 'git']
 if git:
     print(f"FAIL: companion-fetch: lake-manifest.json still has git packages: {git}")
     sys.exit(1)
-print("    10 path requires resolved, 0 git")
+print("    11 path requires resolved, 0 git")
 PY
 
 echo

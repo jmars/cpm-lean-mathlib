@@ -3,7 +3,7 @@
 #
 # GREEN requires ALL of:
 #   1. no sorry/admit token in any Lean source of the lane;
-#   2. THE PIN: exactly ten `[[require]]` path blocks in lakefile.toml, no
+#   2. THE PIN: exactly eleven `[[require]]` path blocks in lakefile.toml, no
 #      url/rev/inputRev anywhere (no git require), no `"type": "git"` in
 #      lake-manifest.json, every sentinel of scripts/companion-pins.txt matching
 #      the extracted tree, and mathlib's own lake-manifest.json revs equal to the
@@ -58,10 +58,10 @@ if rg -n '\b(sorry|admit)\b' $FILES; then
 fi
 pass 'rule 1: no sorry/admit token'
 
-echo '=== rule 2: the pin (ten path requires, no git, sentinels) ==='
+echo '=== rule 2: the pin (eleven path requires, no git, sentinels) ==='
 nreq=$(rg -c '^\[\[require\]\]' lakefile.toml || true)
-if [ "$nreq" != 10 ]; then
-  fail "rule 2: lakefile.toml declares ${nreq:-0} requires, expected 10 (mathlib + its 8 deps + Cpm)"
+if [ "$nreq" != 11 ]; then
+  fail "rule 2: lakefile.toml declares ${nreq:-0} requires, expected 11 (mathlib + its 8 deps + Cpm + Dcare)"
 fi
 if rg -n '^[[:space:]]*(url|rev|inputRev)[[:space:]]*=' lakefile.toml; then
   fail 'rule 2: a git-shaped require field (url/rev/inputRev) in lakefile.toml — the route is path-only'
@@ -75,7 +75,7 @@ root = sys.argv[1]
 p = json.load(open(f'{root}/lake-manifest.json'))
 pkgs = p.get('packages', [])
 want = {'mathlib', 'batteries', 'Qq', 'aesop', 'proofwidgets', 'importGraph',
-        'LeanSearchClient', 'plausible', 'Cli', 'Cpm'}
+        'LeanSearchClient', 'plausible', 'Cli', 'Cpm', 'Dcare'}
 names = {x.get('name') for x in pkgs}
 if names != want:
     print(f"FAIL: rule 2: lake-manifest.json packages are {sorted(names)}, expected {sorted(want)}", file=sys.stderr)
@@ -116,7 +116,7 @@ if not m:
 if m.group(1) != sha.get('mathlib'):
     print(f"FAIL: rule 2: the pins file names mathlib commit {m.group(1)}, the fetch script {sha.get('mathlib')}", file=sys.stderr)
     sys.exit(1)
-print(f"    manifest: 10 path requires, 0 git; mathlib's 8 dep revs == the fetch script's SHAs; mathlib at {sha['mathlib'][:12]}")
+print(f"    manifest: 11 path requires, 0 git; mathlib's 8 dep revs == the fetch script's SHAs; mathlib at {sha['mathlib'][:12]}")
 PY
 : > /tmp/companion-sentinels.txt
 rg -v '^(#|$)' scripts/companion-pins.txt | while read -r pkg path want; do
@@ -133,7 +133,7 @@ if [ -s /tmp/companion-sentinels.txt ]; then
   fail 'rule 2: a sentinel does not match the extracted tree — re-run scripts/companion-fetch.sh'
 fi
 nsent=$(rg -c -v '^(#|$)' scripts/companion-pins.txt)
-pass "rule 2: 10 path requires, 0 git, $nsent sentinels match"
+pass "rule 2: 11 path requires, 0 git, $nsent sentinels match"
 
 echo '=== rule 3: offline build ==='
 if [ ! -f "$PKGS/mathlib/Mathlib.lean" ]; then
