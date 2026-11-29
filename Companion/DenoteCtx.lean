@@ -160,10 +160,15 @@ namespace Companion
   * `unitorR` — the same unit at the END, the `Δ = []` boundary the fold's
     "last former bare" creates;
   * `braidChan` — the swap the `lete` row needs (its body is typed at
-    `b :: a :: Γ₂`, i.e. `B ⊗ (A ⊗ ·)`, while `t` supplies `A ⊗ B`). It is built
-    here because §1 yields it at no extra cost; the row that spends it is §4's. -/
+    `b :: a :: Γ₂`, i.e. `B ⊗ (A ⊗ ·)`, while `t` supplies `A ⊗ B`). It is the
+    one of the four that is NOT a value cast: the tensor's symmetry must move the
+    radices, so it is the product-grain swap (`braidEquiv`), and the value cast
+    is a DIFFERENT bijection (§2's finding). The row that spends it is §4's. -/
 
-  /-- The associator: `a ⊗ (b ⊗ c) ⟶ (a ⊗ b) ⊗ c`, along `Nat.mul_assoc`. -/
+  /-- The associator: `a ⊗ (b ⊗ c) ⟶ (a ⊗ b) ⊗ c`, the value-preserving cast along
+  `Nat.mul_assoc` — which is the product-grain reassociation too, because both
+  mixed-radix forms carry the same digit weights up to `Nat.mul_comm` (see the
+  braid's doc for what that buys and what it does not). -/
   noncomputable def assocChan (a b c : ℕ) :
       (⟨a * (b * c)⟩ : CPM) ⟶ ⟨a * b * c⟩ :=
     permChan (finCongr (Nat.mul_assoc a b c).symm)
@@ -173,7 +178,7 @@ namespace Companion
   value-preserving cast `finCongr (Nat.mul_comm a b)`: that map fixes every value
   (`4` goes to `4` in `Fin 6`) while the tensor's symmetry must send it to the
   value the swapped radices give (`4` goes to `3`), and the two bijections are
-  PROVABLY different (measured below, `braid_ne_cast`). A value-cast braid would
+  PROVABLY different (`braid_cast_differ_at_2_3`). A value-cast braid would
   be a channel that typechecks and is not the coherence — the trap this section
   exists to record. The assoc and the unitors are luckier: their product-grain
   forms carry the same digit weights up to `Nat.mul_comm`,
@@ -357,7 +362,11 @@ namespace Companion
   (b) **the two enumerations agree**: the reindexing `Fin (a*(b*c)) ≃
       Fin ((a*b)*c)` of §2 must be shown equal to the mixed-radix reassociation
       of `finProdFinEquiv` (mathlib's `Fin m × Fin n ≃ Fin (m*n)`, whose `toFun`
-      is `j + n*i`). This is `Equiv.ext` + `Fin.ext` + the divisibility-free
+      is `j + n*i`). SPOT-CHECKED TRUE (and it is why §2's associator may be the
+      value cast at all): the two agree at `(2,2,3)`, `(2,3,2)`, `(3,2,3)` and at
+      both unitors, by `decide` over every value. The BRAID needs no such lemma:
+      §2 builds it as the product-grain swap in the first place, because the
+      value cast there is a DIFFERENT bijection (`braid_cast_differ_at_2_3`). This is `Equiv.ext` + `Fin.ext` + the divisibility-free
       arithmetic `k + h*(j + g*i) = k + h*j + (g*h)*i`, i.e. `ring` on `ℕ`
       after the `Nat.mul_comm` that moves `g*h` to `h*g`. (a)+(b) then contract
       the two `chanApply`s over the same three-fold Kraus product with
