@@ -59,3 +59,4 @@ import Companion.Ind
 #print axioms Companion.growInd_universal
 #print axioms Companion.growInd_isIndObject
 #print axioms Companion.growInd_canonical
+#print axioms Companion.growFun_dims_unbounded

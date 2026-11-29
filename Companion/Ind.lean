@@ -27,6 +27,18 @@
   which needs `Field Cpm.C`'s inverse, `Matrix.rank` over ℚ(i), and a
   left-inverse lemma (plan open question 4, ~200–400 lines). The honest residue
   proved here is the level dimension `(growFun.obj n).dim = n+1`, nothing more.
+
+  THE DIMENSION-ONLY SPIKE (measured here, not assumed). The tempting refutation
+  is "a representable colimit would force one finite dim with `dim = n+1` for
+  every `n`", and it does NOT go through: representability would give, for each
+  level `n`, an arrow `growFun.obj n ⟶ X` in CPM — a CHANNEL, and channels exist
+  from any dimension into a fixed one (the trace into `⟨1⟩` is one, and it is a
+  legitimate cocone leg because every restriction is TP), so no inequality on
+  `dim X` follows. The obstruction has to be carried by the CHANNELS
+  (rank/monotonicity), which is why the residue is Q4 rather than a `dim`
+  argument. What the object dimension CAN say is the honest half landed below:
+  the functor's own levels are unbounded, so the union is not `growFun.obj n`
+  for any single `n`.
 -/
 import Companion.CPMCat
 
@@ -98,5 +110,20 @@ namespace Companion
       (growInd_universal growCocone).choose = 𝟙 growInd :=
     ((growInd_universal growCocone).choose_spec.2 (𝟙 growInd)
       (fun k => Category.comp_id (growLeg k))).symm
+
+  /-- **THE DIMENSION-ONLY HALF OF THE NON-REPRESENTABILITY QUESTION — and its
+  boundary.** The functor's own levels are UNBOUNDED: no single natural number
+  bounds `(growFun.obj n).dim`, so the union is not `growFun.obj n` for any one
+  `n`. This is what the object dimension CAN prove, and it is all it can: a
+  representable presentation would constrain the CHANNELS (each level has a
+  channel into `X` whatever `X.dim` is), not the dimensions, so the
+  non-representability residue is `Cpm`'s rank invariant, not this. Stated as a
+  negation so it cannot be read as representability itself. -/
+  theorem growFun_dims_unbounded :
+      ¬ ∃ d : ℕ, ∀ n : ℕ, (growFun.obj n).dim ≤ d := by
+    rintro ⟨d, hd⟩
+    have h := hd (d + 1)
+    rw [growFun_obj] at h
+    omega
 
 end Companion
