@@ -1115,4 +1115,177 @@ namespace Companion
   theorem tensorFunctor_obj (F G : ℕᵒᵖ ⥤ CPM) (n : ℕᵒᵖ) :
       (tensorFunctor F G).obj n = tensorObj (F.obj n) (G.obj n) := rfl
 
+  /-! ## 12. The `trace` clause at the CONSTANT TOWER grain
+
+  THE DECISION (ledger #1417, the campaign's trace blocker, taken because the plan's
+  suffix-discard reading does not denote). `trace` denotes at the constant tower
+  grain, the same reading plan Q-B chose for `stream`: the level family is
+  CONSTANT — one fixed trace space at every level — and the restriction is the
+  identity action on it. The level index then carries no information about the
+  trace, exactly as the constant tower reading of `stream` leaves the tick to the
+  presheaf's arrows; here there is no tick at all, because at this grain nothing
+  in the calculus forces the trace to lose a slot per level.
+
+  WHY NOT THE GROWING FAMILY (§4 above, `dimAt`'s `trace` column). Its level `n` is
+  the coproduct of the tensor powers up to `n`, so a restriction `a ⟶ b` (`b ≤ a`)
+  has to DISCARD the suffix's mass. A discard is not a channel: `Cpm.growContra_not_tp`
+  (cpm-lean/Cpm/Graded.lean:367) is the SHAPE of the obstruction — a compression
+  `P ρ P` with `Σ K†K = P ≠ I`, and `Tr 0 = 0 ≠ 1` so the zero map is CP and not TP.
+  A trace-preserving discard has to RESET the discarded mass somewhere, which is a
+  different construction from a restriction and a MODEL CHOICE, not the family's
+  own map. This file records the negative and does not prove it (it is the public
+  lane's shape, not this claim); what it does NOT do is fake the family with a
+  channel that satisfies the functor laws without being the restriction.
+
+  THE BOUND IS A MODEL CHOICE, visible in `traceBound`: the constant tower is the
+  trace space at level 1 of the growing family — the empty trace plus the
+  one-content trace, `traceDim 1 = 3` — the smallest level in which the empty
+  trace and a one-content trace both have room. `knowledge`/`value`'s dimensions
+  (§1) are model choices of the same kind. -/
+
+  /-- **The constant tower's trace bound**: level 1 of the growing family. -/
+  def traceBound : ℕ := traceDim 1
+
+  /-- The trace's cell: the same at every level. -/
+  def traceCell : CPM := ⟨traceBound⟩
+
+  /-- **`trace`: the constant tower** — the fixed trace space with the identity
+  restriction, i.e. `constFun` at the bound. This is the brief's "constant-tower
+  reading, the same shape as `streamFun`" with the trace's own tick taken to be the
+  identity: at this grain the calculus forces no tick, and a non-identity one
+  (reset-to-nil) would be a second model choice, so it is not smuggled in. -/
+  def traceFun : ℕᵒᵖ ⥤ CPM := constFun traceBound
+
+  /-- Every level of the trace's clause is the trace cell. -/
+  theorem traceFun_obj (n : ℕᵒᵖ) : traceFun.obj n = traceCell := rfl
+
+  /-- **The trace's restriction is the identity ACTION** — the property that makes
+  any channel on the trace cell a natural transformation out of this clause, i.e.
+  what the table's `nil`/`snoc`/`terminate` rows will consume. -/
+  theorem traceFun_map_apply {a b : ℕᵒᵖ} (f : a ⟶ b)
+      (ρ : Mat (Fin traceBound) (Fin traceBound)) : (traceFun.map f).val ρ = ρ := rfl
+
+  /-- The bound is the growing family's level 1 — so the constant tower stands at a
+  named level of the family it replaces. -/
+  theorem traceBound_eq : traceBound = traceDim 1 := rfl
+
+  /-! ## 13. `objOf` and `objOfCtx`: the TOTAL object table
+
+  This closes the gap §5 left open. Every one of the ten formers gets a clause, and
+  `trace`'s clause is §12's `traceFun`, so `objOf : Dcare.Ty → (ℕᵒᵖ ⥤ CPM)` is
+  TOTAL. The `arrow` clause is the Choi carrier as a CONSTANT (§2), and it reads its
+  components' dimensions at the INITIAL level: a `constFun` needs one dimension for
+  every level, and the only level-dependent clauses would be a growing family, which
+  §12 rejects — so on this table the choice is forced. -/
+
+  /-- **THE OBJECT TABLE**: one clause per former of `Dcare.Ty`
+  (dcare/lean/Dcare/Syntax.lean:16-27). Every clause is a landed public name or a
+  §1-§12 construction over them: `unitFun`/`contentFun`/`knowerFun`/`knowledgeFun`/
+  `valueFun` (constants), `streamFun` (§2, the public `towerP`), `traceFun` (§12),
+  `laterFun` (§2, the shift), `tensorFunctor` (§11) and `arrowFun` (§2). -/
+  noncomputable def objOf : Dcare.Ty → (ℕᵒᵖ ⥤ CPM)
+    | .unit => unitFun
+    | .content => contentFun
+    | .knower => knowerFun
+    | .knowledge => knowledgeFun
+    | .value => valueFun
+    | .stream => streamFun
+    | .trace => traceFun
+    | .later T => laterFun (objOf T)
+    | .tensor A B => tensorFunctor (objOf A) (objOf B)
+    | .arrow A B => arrowFun ((objOf A).obj (Opposite.op 0)).dim
+        ((objOf B).obj (Opposite.op 0)).dim
+
+  /-- **THE WHOLE TABLE IS LEVEL-UNIFORM**: every clause's cell at level `n` is its
+  cell at level `0`. This is what §12's constant-tower decision buys, and it is the
+  property every later clause reads (`next`'s delay, the split rules' append):
+  under the growing trace family the `trace` column alone would break it. -/
+  theorem objOf_obj_succ (T : Dcare.Ty) (n : ℕ) :
+      (objOf T).obj (Opposite.op n) = (objOf T).obj (Opposite.op 0) := by
+    induction T generalizing n with
+    | unit => rfl
+    | content => rfl
+    | knower => rfl
+    | knowledge => rfl
+    | value => rfl
+    | trace => rfl
+    | stream =>
+        show streamFun.obj (Opposite.op n) = streamFun.obj (Opposite.op 0)
+        rw [streamFun_obj, streamFun_obj]
+    | later T ih =>
+        show (objOf T).obj (Opposite.op (n + 1)) = (objOf T).obj (Opposite.op 1)
+        rw [ih (n + 1), ih 1]
+    | tensor A B ihA ihB =>
+        show tensorObj ((objOf A).obj (Opposite.op n)) ((objOf B).obj (Opposite.op n))
+          = tensorObj ((objOf A).obj (Opposite.op 0)) ((objOf B).obj (Opposite.op 0))
+        rw [ihA n, ihB n]
+    | arrow A B _ _ => rfl
+
+  /-- The level-free dimension of a type's clause — the table's dimension row. -/
+  noncomputable def dimOf (T : Dcare.Ty) : ℕ := ((objOf T).obj (Opposite.op 0)).dim
+
+  /-- **Every level of a clause is the cell of `dimOf`**. -/
+  theorem objOf_obj (T : Dcare.Ty) (n : ℕᵒᵖ) : (objOf T).obj n = ⟨dimOf T⟩ := by
+    have h : n = Opposite.op n.unop := (Opposite.op_unop n).symm
+    rw [h, objOf_obj_succ, dimOf]
+
+  /-- `unit`'s clause is one dimension — the lane's `Typ.unit`. -/
+  theorem dimOf_unit : dimOf .unit = 1 := rfl
+
+  /-- `content`'s clause is the two-element basis. -/
+  theorem dimOf_content : dimOf .content = 2 := rfl
+
+  /-- `knower`'s clause is content's space; the classical structure is §2's. -/
+  theorem dimOf_knower : dimOf .knower = 2 := rfl
+
+  /-- `knowledge`'s clause — a MODEL CHOICE (§1). -/
+  theorem dimOf_knowledge : dimOf .knowledge = 2 := rfl
+
+  /-- `value`'s clause — a MODEL CHOICE (§1). -/
+  theorem dimOf_value : dimOf .value = 2 := rfl
+
+  /-- `stream`'s clause is the tower's level. -/
+  theorem dimOf_stream : dimOf .stream = 2 := rfl
+
+  /-- `trace`'s clause is §12's constant bound. -/
+  theorem dimOf_trace : dimOf .trace = traceBound := rfl
+
+  /-- `▷T` has the same cell as `T` — the level index moved, the dimension did not
+  (the reading §12's decision puts on the shift). -/
+  theorem dimOf_later (T : Dcare.Ty) : dimOf (.later T) = dimOf T := by
+    show ((objOf T).obj (Opposite.op 1)).dim = ((objOf T).obj (Opposite.op 0)).dim
+    rw [objOf_obj_succ]
+
+  /-- The tensor's clause is the product — the Kronecker's own dimension. -/
+  theorem dimOf_tensor (A B : Dcare.Ty) : dimOf (.tensor A B) = dimOf A * dimOf B := rfl
+
+  /-- The arrow's clause is the Choi carrier's index size, `dim B * dim A` — the
+  lane's `Typ.hom T U => obj U × obj T` (Cpm/Denote.lean:101). -/
+  theorem dimOf_arrow (A B : Dcare.Ty) : dimOf (.arrow A B) = dimOf B * dimOf A := rfl
+
+  /-! ## 14. `objOfCtx`: the context's denotation
+
+  A context is a LINE of hypotheses that the calculus's split rules append and
+  re-associate, so its denotation is the iterated tensor: the right-nested
+  `tensorFunctor` over the line, the `unit` presheaf exactly at the empty line, and
+  the line's last former bare (no trailing unit) so that the singleton context `[T]`
+  is `objOf T` — the shape `var` needs. This is the domain of the term table
+  (`Companion/Denote.lean`). -/
+
+  /-- **THE CONTEXT TABLE**: the tensor over the line, `unitFun` at the empty line. -/
+  noncomputable def objOfCtx : List Dcare.Ty → (ℕᵒᵖ ⥤ CPM)
+    | [] => unitFun
+    | [T] => objOf T
+    | T :: U :: rest => tensorFunctor (objOf T) (objOfCtx (U :: rest))
+
+  /-- The empty context denotes the unit presheaf. -/
+  theorem objOfCtx_nil : objOfCtx [] = unitFun := rfl
+
+  /-- A one-hypothesis context denotes that hypothesis's clause — the `var` shape. -/
+  theorem objOfCtx_singleton (T : Dcare.Ty) : objOfCtx [T] = objOf T := rfl
+
+  /-- A longer context is the tensor of its head with the rest. -/
+  theorem objOfCtx_cons_cons (T U : Dcare.Ty) (rest : List Dcare.Ty) :
+      objOfCtx (T :: U :: rest) = tensorFunctor (objOf T) (objOfCtx (U :: rest)) := rfl
+
 end Companion

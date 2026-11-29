@@ -17,6 +17,7 @@ import Companion.ChoiComplex
 import Companion.CPMCat
 import Companion.PresheafCat
 import Companion.DenoteObj
+import Companion.Denote
 import Companion.Ind
 
 /-! ## Companion/Complex.lean — the scalar bridge and its entrywise lift -/
@@ -152,3 +153,30 @@ import Companion.Ind
 #print axioms Companion.prodAct_comp
 #print axioms Companion.kronArrow_map_comp
 #print axioms Companion.tensorFunctor_obj
+
+/-! ## Companion/DenoteObj.lean §12-§14 — the trace clause, the TOTAL object table,
+and the context table (S2's object side) -/
+
+#print axioms Companion.traceFun_obj
+#print axioms Companion.traceFun_map_apply
+#print axioms Companion.traceBound_eq
+#print axioms Companion.objOf_obj_succ
+#print axioms Companion.objOf_obj
+#print axioms Companion.dimOf_unit
+#print axioms Companion.dimOf_content
+#print axioms Companion.dimOf_knower
+#print axioms Companion.dimOf_knowledge
+#print axioms Companion.dimOf_value
+#print axioms Companion.dimOf_stream
+#print axioms Companion.dimOf_trace
+#print axioms Companion.dimOf_later
+#print axioms Companion.dimOf_tensor
+#print axioms Companion.dimOf_arrow
+#print axioms Companion.objOfCtx_nil
+#print axioms Companion.objOfCtx_singleton
+#print axioms Companion.objOfCtx_cons_cons
+
+/-! ## Companion/Denote.lean — the term table's two proposition-shaped rows -/
+
+#print axioms Companion.denote_obj_effect
+#print axioms Companion.denote_app_fence

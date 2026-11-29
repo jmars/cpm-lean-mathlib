@@ -17,8 +17,12 @@ adds the enumeration lemma `kronElems_finRange_map_finProdFinEquiv` and
 S1b named: the Choi form of a channel action (`choi`, `choi_eq_action`) makes the
 Kronecker action PRESENTATION-INDEPENDENT, and the tensor is then a BIFUNCTOR —
 `tensorBifunctor : CPM × CPM ⥤ CPM` and its pointwise lift `tensorFunctor`. What
-is still missing is `objOf` itself: its `trace` clause needs the suffix-discard
-restriction to be a channel, which is a unit of its own (DenoteObj.lean's header).
+`Companion/DenoteObj.lean` §12-§14 (S2) closes that gap: `trace` denotes at the
+constant tower grain (ledger #1417 — the growing family's suffix-discard is not a
+channel), so `objOf` is TOTAL, the whole table is level-uniform, and `objOfCtx` is
+the context's iterated tensor. `Companion/Denote.lean` (S2's term side) is the term
+table: the model's parameters (plan R3), the rows it proves, and the two walls the
+remaining rows need, named.
 
 The imports below are the closure U3/U4 build on: they are here at U1 so that
 this lane's first `lake build` is the one-time from-source closure build
@@ -34,6 +38,7 @@ import Companion.ChoiComplex
 import Companion.CPMCat
 import Companion.PresheafCat
 import Companion.DenoteObj
+import Companion.Denote
 import Companion.Ind
 
 namespace Companion
