@@ -28,8 +28,12 @@
   concrete theorems are cited at their own index (§5). The ROW itself cannot be
   the orbit, and the reason is measured, not chosen: `constFun_component_rigid`
   (§3) proves that a natural transformation between two CONSTANT presheaves has
-  ALL its components equal, so a level-varying state family is not an arrow of
-  `[ωᵒᵖ, CPM]` at all — the delay's ticks are not the presheaf's indexes. The
+  ALL its components equal, so between CONSTANT presheaves a level-varying
+  state family is no arrow at all — the delay's ticks are not the presheaf's
+  indexes. (The universal reading is FALSE: into a non-constant target, e.g.
+  `streamFun`'s non-identity tick, varying components are possible — the tick
+  kills off-diagonals without forcing equality. This file's uses are constant
+  carriers, where the statement is exact.) The
   row is therefore MODEL DATA with the fixed-point law as a field (§4), which is
   the brief's authorized route for a guarded fixpoint whose closed form resists;
   the law is inhabited by the orbit whenever the step is idempotent (the lane's
