@@ -35,6 +35,21 @@ symmetry is the PRODUCT-GRAIN swap, not the value-preserving cast along
 spot-checked instances — a value-cast braid would be a channel that typechecks
 and is not the coherence.
 
+`Companion/DenoteLamFix.lean` (S2d) is WALL B: `lam`'s two-way route through the
+companion's `choi_psd_iff_kraus_ℂ` (a channel's Choi point is a state over ℂ —
+PSD and `ptrace1 = 1` are that theorem's `mp`, cited at the `Fin` grain, and the
+lane's own `choi` is its entrywise conjugate, not the same matrix), the point's
+DETERMINATION of the arrow (`choi_determines`), and `lam`'s row itself: the
+normalized Choi point is a CPM arrow because the presentation spreads the body's
+Kraus list `dim A` times at scale `1/dim A` (so `dim A · (1/dim A)² = 1/dim A`,
+a rational normalization, no square root). `fix` is stated under the DELAY
+(`Cpm/Fixpoint.lean:284`, not `shiftP`'s successor precomposition): the orbit is
+composition in CPM, its uniqueness is `Cpm.guard_fixpoint_unique`'s induction at
+the arrow grain, the lane's own `dephase_fixpoint_*` are cited, and the row
+itself is model data with the fixed-point law as a field — because a natural
+transformation between CONSTANT presheaves has all its components equal
+(`constFun_component_rigid`), so the delay's ticks cannot be the level indexes.
+
 The imports below are the closure U3/U4 build on: they are here at U1 so that
 this lane's first `lake build` is the one-time from-source closure build
 (MEASURED 788 s / 3049 targets on 32 cores, 3.4 GB) rather than a surprise in a
@@ -51,6 +66,7 @@ import Companion.PresheafCat
 import Companion.DenoteObj
 import Companion.Denote
 import Companion.DenoteCtx
+import Companion.DenoteLamFix
 import Companion.Ind
 
 namespace Companion

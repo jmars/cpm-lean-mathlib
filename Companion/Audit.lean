@@ -19,6 +19,7 @@ import Companion.PresheafCat
 import Companion.DenoteObj
 import Companion.Denote
 import Companion.DenoteCtx
+import Companion.DenoteLamFix
 import Companion.Ind
 
 /-! ## Companion/Complex.lean — the scalar bridge and its entrywise lift -/
@@ -238,3 +239,42 @@ and the context table (S2's object side) -/
 #print axioms Companion.ctxAppendNT_singleton_nil
 #print axioms Companion.ctxAppendNT_cons_cons
 #print axioms Companion.unitorRInv_nat
+
+/-! ## Companion/DenoteLamFix.lean — S2d: the lam and fix rows (WALL B) -/
+
+#print axioms Companion.carrier_state_has_kraus_ℂ
+#print axioms Companion.chanChoiMat_psd
+#print axioms Companion.chanChoiMat_ptrace
+#print axioms Companion.choi_determines
+#print axioms Companion.conj_invDim
+#print axioms Companion.conj_ofRat
+#print axioms Companion.constFun_component_rigid
+#print axioms Companion.denote_fix_law
+#print axioms Companion.dim_cancel
+#print axioms Companion.fixPoint_isFixed_of_idem
+#print axioms Companion.fixPoint_succ
+#print axioms Companion.fixPoint_unique
+#print axioms Companion.fixPoint_val
+#print axioms Companion.fixPoint_zero
+#print axioms Companion.isTP_fin_index
+#print axioms Companion.lamOps_conj_mul
+#print axioms Companion.lamOps_conj_mul'
+#print axioms Companion.lamOps_tp
+#print axioms Companion.lamPoint_isChannel
+#print axioms Companion.lamSpread_state
+#print axioms Companion.map_get_finRange
+#print axioms Companion.matToC_chanChoi
+#print axioms Companion.mul4_swap
+#print axioms Companion.ofRat_add
+#print axioms Companion.ofRat_mul
+#print axioms Companion.root_choi_fin_index
+#print axioms Companion.scale_dim
+#print axioms Companion.scale_dim_mul
+#print axioms Companion.scale_scale
+#print axioms Companion.sumL_map_const
+#print axioms Companion.sumL_map_const_of
+#print axioms Companion.sumL_matId_diag
+#print axioms Companion.tower_stream_isFixed
+#print axioms Companion.tower_stream_stabilizes
+#print axioms Companion.tower_stream_unique
+#print axioms Companion.tpSum_fin_index
