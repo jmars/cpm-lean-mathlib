@@ -21,13 +21,13 @@
 
   (2) THE SUBSTITUTION MACHINERY IS THREE DIFFERENT THINGS, and the cut the lemma
   needs is the THIRD:
-    * `substG`/`substP` (`Dcare/Subst.lean:76,385`) — term-level de Bruijn
+    * `substG`/`substP` (`Dcare/Subst.lean:71,385`) — term-level de Bruijn
       substitution, consumed only by the size laws (`Subst.lean`) and the operand
       frames (`Bridge.lean:186-207`);
     * `rename_*` (`Dcare/Rename.lean`) — renaming, whose algebra
       (`rename_rename`, `Rename.lean:89`) is what `substG`'s frames are stated
       against;
-    * `substFull`/`linear_cut` (`Dcare/DerivSubst.lean:376`/`Dcare/Cut.lean:161`)
+    * `substFull`/`linear_cut` (`Dcare/DerivSubst.lean:376`/`Dcare/Cut.lean:155`)
       — the DERIVATION-indexed splice, clean, computable, and returning
       `Typed (ΓL ++ Δ ++ ΓR)`.
   And dcare's own `Bridge.lean` §4 REFUTES the bridge between the first and the
