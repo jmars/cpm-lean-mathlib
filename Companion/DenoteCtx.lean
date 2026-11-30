@@ -42,10 +42,12 @@
   (the same recursion as §3's `ctxAppend`, at the functor-category grain, its
   naturality squares being §8-§9). §12 the ROWS: `denote_pair`, `denote_cons`,
   `denote_snoc` (the last two with the two `Model` channels S2b found they need,
-  added to `Companion/Denote.lean`'s `Model`). §13 names what is still missing
-  and why: `lete` needs the dropped-unit map (the inverse of §10's
-  `unitorRNT`), `contr` a copy channel at an arbitrary dimension plus that
-  inverse, `weak` the dropped unit again. None of the three is faked.
+  added to `Companion/Denote.lean`'s `Model`). §14 the DROPPED UNIT (the inverse
+  of §10's `unitorRNT`, with its naturality) and the `lete` row, which needs no
+  model channel: braid + associator when the body's trailing context is non-empty
+  and the dropped unit on its boundary. §13 names what is still missing and why:
+  `contr` a copy channel at an arbitrary dimension plus an inverse associator,
+  `weak` a DISCARD channel on the head factor. Neither is faked.
 -/
 import Companion.Denote
 
@@ -1030,10 +1032,9 @@ namespace Companion
   `pair` is §3's `denote_pair_act` lifted: the append composed with the tensor of
   the two premises' transformations. `cons`/`snoc` need a MODEL channel each
   (§12's fields, per S2b's finding), so their rows are the append, the tensor of
-  the premises, and the model's channel. `lete` needs the braid composed with the
-  associator, and it is stated where the body's context is not the empty one —
-  the `Γ₂ = []` case needs the DROPPED-UNIT map `(A ⊗ 1) ⟶ A`, which §10 does not
-  build (see §13). Nothing here is hypothesised. -/
+  the premises, and the model's channel. `lete` needs the braid and the
+  associator and, at the boundary `Γ₂ = []`, the DROPPED-UNIT map — §14 builds it
+  and states the row. Nothing here is hypothesised. -/
 
   /-- **THE `pair` ROW**: `Γ ++ Δ` split into `Γ` and `Δ`, then the two
   premises' rows tensored. `objOf (.tensor a b)` IS `objOf a ⊗ objOf b`
@@ -1041,7 +1042,7 @@ namespace Companion
   noncomputable def denote_pair (a b : Dcare.Ty) (Γ Δ : List Dcare.Ty)
       (hl : objOfCtx Γ ⟶ objOf a) (hr : objOfCtx Δ ⟶ objOf b) :
       objOfCtx (Γ ++ Δ) ⟶ objOf (.tensor a b) :=
-    ctxAppendNT Γ Δ ≫ tensorFunctorMap hl hr ≫ 𝟙 (tensorFunctor (objOf a) (objOf b))
+    ctxAppendNT Γ Δ ≫ tensorFunctorMap hl hr
 
   /-- **THE `cons` ROW**: the model's stream channel after the append and the two
   premises (`content` and `▷stream`), per Typing.lean:87-90. -/
@@ -1059,23 +1060,106 @@ namespace Companion
 
   /-! ## 13. What is still missing, named
 
-  * `lete` — the body is typed at `b :: a :: Γ₂`, so its clause is
-    `objOf b ⊗ objOfCtx (a :: Γ₂)`, while the append's right factor is
-    `objOfCtx Γ₂`. The map `(A ⊗ B) ⊗ C ⟶ B ⊗ (A ⊗ C)` is built from §10's
-    braid and associator when `Γ₂ ≠ []` (braid `A ⊗ B` to `B ⊗ A`, then the
-    associator `(B ⊗ A) ⊗ C ⟶ B ⊗ (A ⊗ C)`) and that IS available; the
-    `Γ₂ = []` case additionally needs the DROPPED-UNIT map `(B ⊗ A) ⊗ 1 ⟶ B ⊗ A`
-    — the inverse of §10's `unitorRNT`, whose naturality is the inverse square of
-    `unitorR_nat` and is not proved here. One more unit (`unitorRInv` +
-    `unitorRInv_nat`, the Choi computation of §9 with the cast reversed), and
-    then `denote_lete` is §10's braid/associator composite followed by the body's
-    row — no model channel (S2b's finding).
   * `contr` — needs a COPY channel `k ⟶ k ⊗ k` at an arbitrary dimension. The
     lane has it only at `Bool` (`copy_tp`, `copy_not_unital`), so it is a `Model`
-    field (`contrChan`), and the row also needs the DROPPED-UNIT map and an
-    inverse associator to reach `A ⊗ (A ⊗ Γ)` from `A ⊗ Γ`. Stated here, not
-    faked.
-  * `weak` — `k :: Γ` from `Γ`: the dropped-unit map on the head, i.e.
-    `objOf k ⊗ objOfCtx Γ ⟶ objOfCtx Γ` after the identity on `k`; again the
-    inverse unitor. No model channel — the unitor is §10's, its inverse is not. -/
+    field (`contrChan`) at the `Option`-preserving grain of its non-linearity
+    gate (`k.isLinear = false`), and the row also needs the INVERSE associator
+    (to reach `A ⊗ (A ⊗ Γ)` from `(A ⊗ A) ⊗ Γ`). Stated here, not faked.
+  * `weak` — `k :: Γ` from `Γ`: the row drops the head factor,
+    `objOf k ⊗ objOfCtx Γ ⟶ objOfCtx Γ`. That is NOT the inverse unitor (which
+    would be `(objOf k ⊗ 1) ⟶ objOf k`) but a DISCARD — a partial trace on the
+    head factor, hence a model-shaped choice the lane states only at `Bool`
+    (`Cpm.trace_out_tp`). `weak` therefore needs a `Model` field of its own, not
+    just one more coherence. -/
+  /-! ## 14. The dropped unit, and the `lete` row
+
+  `lete`'s body context is `b :: a :: Γ₂`, and when `Γ₂ = []` the composite lands
+  on `B ⊗ A` while the append gives `(A ⊗ B) ⊗ 1`: the map that DROPS a trailing
+  unit is the inverse of §10's `unitorRNT`, and this section builds it with its
+  naturality (the same Choi computation as §9's `unitorR_nat`, with the cast
+  reversed). With it, `lete` needs no model channel (S2b's finding): the braid,
+  the associator and the unitor's inverse carry it. -/
+
+  /-- **The dropped unit**: `a ⊗ 1 ⟶ a`, the inverse of `unitorR a`. -/
+  noncomputable def unitorRInv (a : ℕ) : (⟨a * 1⟩ : CPM) ⟶ ⟨a⟩ :=
+    permChan (finCongr (Nat.mul_one a))
+
+  /-- **The dropped unit's naturality**: `(A ⊗ 1) ≫ (dropped 1) = (dropped 1) ≫ A`. -/
+  theorem unitorRInv_nat {m M : CPM} (A : m ⟶ M) :
+      kronArrow A (𝟙 (⟨1⟩ : CPM)) ≫ unitorRInv M.dim = unitorRInv m.dim ≫ A := by
+    have hesM : (finCongr (Nat.mul_one M.dim)).symm = finCongr (Nat.mul_one M.dim).symm := rfl
+    have hasM : ∀ (Y Y' : Fin (m.dim * 1)), (unitorRInv m.dim).val (matUnit Y Y')
+        = matUnit (finCongr (Nat.mul_one m.dim) Y) (finCongr (Nat.mul_one m.dim) Y') := by
+      intro Y Y'
+      simp only [unitorRInv, permChan]
+      exact matConj_matUnit _ _ _
+    have hZW : ∀ (Z : Fin M.dim),
+        ((finProdFinEquiv (m := M.dim) (n := 1)).symm
+          (finCongr (Nat.mul_one M.dim).symm Z)).1 = Z := by
+      intro Z
+      rw [unitorR_symm_eq]
+      apply Fin.ext
+      rw [finCongr_apply, finCongr_apply, Fin.val_cast, Fin.val_cast]
+    have hY : ∀ (Y : Fin (m.dim * 1)),
+        ((finProdFinEquiv (m := m.dim) (n := 1)).symm Y).1
+          = finCongr (Nat.mul_one m.dim) Y := by
+      intro Y
+      rw [unitorR_symm_eq]
+    have hchoi : ∀ (Z Z' : Fin M.dim) (Y Y' : Fin (m.dim * 1)),
+        choi (chanList (kronArrow A (𝟙 (⟨1⟩ : CPM)) ≫ unitorRInv M.dim))
+            (chanOps (kronArrow A (𝟙 (⟨1⟩ : CPM)) ≫ unitorRInv M.dim)) Z Z' Y Y'
+        = choi (chanList (unitorRInv m.dim ≫ A))
+            (chanOps (unitorRInv m.dim ≫ A)) Z Z' Y Y' := by
+      intro Z Z' Y Y'
+      conv_lhs =>
+        rw [choi_eq_action, channel_comp_apply]
+        simp only [unitorRInv, permChan, matConj]
+        rw [hesM]
+        rw [← choi_eq_action (kronArrow A (𝟙 (⟨1⟩ : CPM)))
+          (finCongr (Nat.mul_one M.dim).symm Z)
+          (finCongr (Nat.mul_one M.dim).symm Z') Y Y']
+        rw [choi_kronArrow (f := A) (g := 𝟙 (⟨1⟩ : CPM))]
+        rw [choi_id, matUnit_fin_one, C.mul_one]
+        rw [hZW Z, hZW Z', hY Y, hY Y']
+      conv_rhs =>
+        rw [choi_eq_action, channel_comp_apply]
+        rw [hasM Y Y']
+        rw [← choi_eq_action A Z Z' (finCongr (Nat.mul_one m.dim) Y)
+          (finCongr (Nat.mul_one m.dim) Y')]
+    refine Subtype.ext (funext fun ρ => funext fun Z => funext fun Z' => ?_)
+    rw [action_apply (kronArrow A (𝟙 (⟨1⟩ : CPM)) ≫ unitorRInv M.dim) ρ Z Z',
+      action_apply (unitorRInv m.dim ≫ A) ρ Z Z']
+    refine sumL_map_congr (fun a _ => sumL_map_congr (fun a' _ => ?_))
+    rw [hchoi Z Z' a a']
+
+  /-- **The dropped unit as a natural transformation**. -/
+  noncomputable def unitorRInvNT (F : ℕᵒᵖ ⥤ CPM) : tensorFunctor F unitFun ⟶ F where
+    app n := unitorRInv (F.obj n).dim
+    naturality {X Y} f := unitorRInv_nat (F.map f)
+
+  /-- **The `lete` coherence**: `(A ⊗ B) ⊗ C ⟶ objOfCtx (b :: a :: C)`, i.e.
+  `(A ⊗ B) ⊗ C ⟶ B ⊗ (A ⊗ C)` for a non-empty `C` (braid `A ⊗ B` to `B ⊗ A`,
+  then the associator) and `(A ⊗ B) ⊗ 1 ⟶ B ⊗ A` when `C = []` (drop the unit,
+  then braid). -/
+  noncomputable def leteCoherence (a b : Dcare.Ty) : (Γ₂ : List Dcare.Ty) →
+      (tensorFunctor (tensorFunctor (objOf a) (objOf b)) (objOfCtx Γ₂) ⟶
+        objOfCtx (b :: a :: Γ₂))
+    | [] => unitorRInvNT (tensorFunctor (objOf a) (objOf b)) ≫ braidNT (objOf a) (objOf b)
+    | C :: rest =>
+        braidNT (tensorFunctor (objOf a) (objOf b)) (objOfCtx (C :: rest)) ≫
+          assocNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+          braidNT (tensorFunctor (objOfCtx (C :: rest)) (objOf a)) (objOf b) ≫
+          tensorFunctorMap (𝟙 (objOf b)) (braidNT (objOfCtx (C :: rest)) (objOf a))
+
+  /-- **THE `lete` ROW** (§12 of the brief, no model channel): the append, the
+  tensor of `t`'s row with the context, the `lete` coherence, and the body's row.
+  The typing's `hs : Γ₁ ++ Γ₂ = E` is read once — the row is stated at the
+  append's own context, exactly as `denote_pair_act` (§3) records for `pair`. -/
+  noncomputable def denote_lete (a b c : Dcare.Ty) (Γ₁ Γ₂ : List Dcare.Ty)
+      (ht : objOfCtx Γ₁ ⟶ objOf (.tensor a b))
+      (hb : objOfCtx (b :: a :: Γ₂) ⟶ objOf c) :
+      objOfCtx (Γ₁ ++ Γ₂) ⟶ objOf c :=
+    ctxAppendNT Γ₁ Γ₂ ≫ tensorFunctorMap ht (𝟙 (objOfCtx Γ₂)) ≫
+      leteCoherence a b Γ₂ ≫ hb
+
 end Companion

@@ -237,3 +237,4 @@ and the context table (S2's object side) -/
 #print axioms Companion.ctxAppendNT_nil
 #print axioms Companion.ctxAppendNT_singleton_nil
 #print axioms Companion.ctxAppendNT_cons_cons
+#print axioms Companion.unitorRInv_nat
