@@ -289,6 +289,16 @@ namespace Companion
         = 𝟙 (tensorFunctor (objOf a) (objOf b)) :=
     tensorFunctorMap_id (objOf a) (objOf b)
 
+  /-- **`red`, the same class** (the reducer's Choi point). -/
+  theorem denote?_red (M : Model) :
+      denote? M @Dcare.Typed.red =
+        some (arrowRowOf (a := .stream) (b := .knowledge) M.redChan) := rfl
+
+  /-- **`obj`, the same class** (the objective's Choi point). -/
+  theorem denote?_obj (M : Model) :
+      denote? M @Dcare.Typed.obj =
+        some (arrowRowOf (a := .stream) (b := .value) M.objChan) := rfl
+
   /-- **The two-premise row at its smallest instance**: the append at two singleton
   contexts is the identity (`ctxAppendNT [a] [b]` is its own flattening case), so
   the row is the tensor of the two identity rows. -/

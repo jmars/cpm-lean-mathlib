@@ -372,6 +372,8 @@ two structural rows (`contr`, `weak`). `assocInv`'s naturality is the mirror of
 #print axioms Companion.denote?_nil
 #print axioms Companion.denote?_gen
 #print axioms Companion.denote?_terminate
+#print axioms Companion.denote?_red
+#print axioms Companion.denote?_obj
 #print axioms Companion.denote_var_eq_id
 #print axioms Companion.tensorFunctorMap_var
 #print axioms Companion.denote_pair_vars
