@@ -50,6 +50,27 @@ itself is model data with the fixed-point law as a field — because a natural
 transformation between CONSTANT presheaves has all its components equal
 (`constFun_component_rigid`), so the delay's ticks cannot be the level indexes.
 
+`Companion/DenoteLaws.lean` (S3) is the four LAWS, at the grains the table actually
+reaches. (ii) `next` is `▷` with `▷` proved FUNCTORIAL (`tickFunctor`), so the tick
+is compositional and the tick spine `tickRow` denotes to exactly `n` shifts where
+dcare counts `laterDepth = n` (`tickRow_depth`). (iii) the guarded law is stated in
+the plan's own form with `▷` written as `shiftNat` (`denote_fix_guarded_law`) — and
+it is an honest collapse: on the constant carriers the table uses, `▷` IS the
+identity (`shiftAsFunctor_constFun`, `shiftNat_constPoint`), so the guarded law and
+S2d's fixed-point law are the same equation, while the productive guarded equation
+lives on the tower where the lane owns it. (iv) the serialization corollary: the
+chain's own count (dcare) and the denotation's tick count (the table) are the SAME
+`n`, and the lane's `serialization_semantic` is what makes one tick one channel
+(`serialization_corollary`), with the fence named — the chain's term is `app`-headed,
+so the corollary is stated at its guard spine and not over the chain's term. (i) the
+substitution lemma lands at the HEAD binder (the λ-binder's position, dcare's
+`linear_cut` at `ΓL = []`): `substSplit`/`substHead` with the identity and
+compositionality laws (`substSplit_identity`, `substSplit_identity_single`,
+`substSplit_comp`) and the binder re-association's two-sided inverse (`bindSplit`),
+after measuring that dcare REFUTES the term-level bridge (`Bridge.lean` §4) and that
+the general position needs the inverse associator — the same gap `DenoteCtx` §13
+names for `contr`.
+
 The imports below are the closure U3/U4 build on: they are here at U1 so that
 this lane's first `lake build` is the one-time from-source closure build
 (MEASURED 788 s / 3049 targets on 32 cores, 3.4 GB) rather than a surprise in a
@@ -67,6 +88,7 @@ import Companion.DenoteObj
 import Companion.Denote
 import Companion.DenoteCtx
 import Companion.DenoteLamFix
+import Companion.DenoteLaws
 import Companion.Ind
 
 namespace Companion

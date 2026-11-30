@@ -20,6 +20,7 @@ import Companion.DenoteObj
 import Companion.Denote
 import Companion.DenoteCtx
 import Companion.DenoteLamFix
+import Companion.DenoteLaws
 import Companion.Ind
 
 /-! ## Companion/Complex.lean — the scalar bridge and its entrywise lift -/
@@ -278,3 +279,36 @@ and the context table (S2's object side) -/
 #print axioms Companion.tower_stream_stabilizes
 #print axioms Companion.tower_stream_unique
 #print axioms Companion.tpSum_fin_index
+
+/-! ## Companion/DenoteLaws.lean — the four laws of S3 -/
+
+#print axioms Companion.bindSplit_inv
+#print axioms Companion.bindSplitInv_inv
+#print axioms Companion.chainTerm_app_headed
+#print axioms Companion.chain_depth
+#print axioms Companion.chain_emissions
+#print axioms Companion.denote_fix_guarded_law
+#print axioms Companion.denote_fix_shift
+#print axioms Companion.denote_next_comp
+#print axioms Companion.denote_next_law
+#print axioms Companion.lane_one_channel_per_tick
+#print axioms Companion.objOf_tickTy
+#print axioms Companion.permChan_symm_comp
+#print axioms Companion.permChan_symm_comp'
+#print axioms Companion.serialization_corollary
+#print axioms Companion.shiftAsFunctor_constFun
+#print axioms Companion.shiftNat_comp
+#print axioms Companion.shiftNat_constPoint
+#print axioms Companion.shiftNat_id
+#print axioms Companion.substHead_eq_substSplit
+#print axioms Companion.substSplit_comp
+#print axioms Companion.substSplit_identity
+#print axioms Companion.substSplit_identity_single
+#print axioms Companion.tickFunctor_unitFun
+#print axioms Companion.tickPow_unitFun
+#print axioms Companion.tickRow_depth
+#print axioms Companion.tickRow_succ
+#print axioms Companion.unitorRInvNT_comp
+#print axioms Companion.unitorRInv_comp
+#print axioms Companion.unitorRNT_comp
+#print axioms Companion.unitorR_comp
