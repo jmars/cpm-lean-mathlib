@@ -21,6 +21,7 @@ import Companion.Denote
 import Companion.DenoteCtx
 import Companion.DenoteLamFix
 import Companion.DenoteLaws
+import Companion.DenoteCone
 import Companion.Ind
 
 /-! ## Companion/Complex.lean — the scalar bridge and its entrywise lift -/
@@ -343,3 +344,24 @@ two structural rows (`contr`, `weak`). `assocInv`'s naturality is the mirror of
 #print axioms Companion.leteInvAssocRoute_inv
 #print axioms Companion.unitorRInvNT_braidNT
 #print axioms Companion.leteCoherence_eq_invAssocRoute_nil
+
+/-! ## Companion/DenoteCone.lean (S7) — the tick cone and the delay's direction -/
+
+#print axioms Companion.tickOf_app
+#print axioms Companion.tickOf_constFun
+#print axioms Companion.towerP_res_tick
+#print axioms Companion.levChan_towerP_tick
+#print axioms Companion.tickOf_natural
+#print axioms Companion.delay_law_shift
+#print axioms Companion.fixOf_isSolution
+#print axioms Companion.fixOf_unique
+#print axioms Companion.delaySolution_of_point
+#print axioms Companion.delaySolution_unique_iff
+#print axioms Companion.delaySolution_unique_of_subsingleton
+#print axioms Companion.prepOp_tp
+#print axioms Companion.prepPoint_ne
+#print axioms Companion.constPoint_injective
+#print axioms Companion.delay_not_unique
+#print axioms Companion.no_fix_of_constTwo
+#print axioms Companion.fixRow_iff_delaySolution
+#print axioms Companion.cone_recovers_guarded_law

@@ -86,6 +86,28 @@ the empty tail (`leteCoherence_eq_invAssocRoute_nil`, via the unitor's naturalit
 at the braid), and above it their equality is the symmetric-monoidal hexagon, which
 the tree does not have — stated as the named residual rather than assumed.
 
+`Companion/DenoteCone.lean` (S7) is the tick at the ENDOFUNCTOR level and the
+cone the plan's §2 S4 asks for. The direction is settled with evidence: the tick
+is `tickOf X : ▷X ⟶ X`, built from `X`'s own one-tick index action (`tickOf`), and
+it is NATURAL IN THE CARRIER (`tickOf_natural`: `tickOf` is a natural
+transformation `tickFunctor ⟶ 𝟭`), so the delay's equation is stable under `▷`
+(`delay_law_shift`) — while the opposite direction (`X ⟶ ▷X`) is data nothing in
+`X` selects, and on a constant carrier both collapse to the identity
+(`tickOf_constFun`). The lane's tick is that component (`towerP_res_tick`,
+`levChan_towerP_tick`: the level arrow's Kraus list IS `dephaseChain.step`). The
+cone is a tick algebra with its delay equation (`TickAlgebra`, `IsDelaySolution`),
+and `fix` exists as `fixOf` — a function of a UNIQUENESS PROOF, because the
+theorems say there is nothing else for it to be a function of: with the canonical
+tick EVERY point solves the equation (`delaySolution_of_point`), so uniqueness
+holds exactly when the carrier has at most one point (`delaySolution_unique_iff`),
+and that fails at `constFun 2`, which has two distinct points (`prepPoint_ne`),
+hence two distinct solutions (`delay_not_unique`) and no `fix`
+(`no_fix_of_constTwo`). S4's falsifier (a) is therefore a THEOREM, not an
+example. The landed rows are recovered rather than re-proved: a `FixRow` IS a
+constant tick algebra (`fixRowAlgebra`) and its law IS the cone's equation
+(`fixRow_iff_delaySolution`), so S3's `denote_fix_guarded_law` is the cone's law
+at the constant grain (`cone_recovers_guarded_law`).
+
 The imports below are the closure U3/U4 build on: they are here at U1 so that
 this lane's first `lake build` is the one-time from-source closure build
 (MEASURED 788 s / 3049 targets on 32 cores, 3.4 GB) rather than a surprise in a
@@ -104,6 +126,7 @@ import Companion.Denote
 import Companion.DenoteCtx
 import Companion.DenoteLamFix
 import Companion.DenoteLaws
+import Companion.DenoteCone
 import Companion.Ind
 
 namespace Companion
