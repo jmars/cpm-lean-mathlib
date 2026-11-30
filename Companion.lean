@@ -108,6 +108,25 @@ constant tick algebra (`fixRowAlgebra`) and its law IS the cone's equation
 (`fixRow_iff_delaySolution`), so S3's `denote_fix_guarded_law` is the cone's law
 at the constant grain (`cone_recovers_guarded_law`).
 
+`Companion/DenoteTerms.lean` (S8) is the near side of the table: an ELABORATOR.
+`denote? M` walks dcare's own `Dcare.Typed` derivation — the calculus's judgment,
+not a mirror type — and returns the composite of the table's rows as an
+`Option (objOfCtx Γ ⟶ objOf A)`, `none` exactly where the table has no row at the
+derivation's grain. The gap S2/S5/S6/S7 each recorded (no dcare `Typed` term was
+ever elaborated against the rows; the rows' types were checked against
+`Typing.lean` by hand) is closed by a machine whose `none`s are THEOREMS: `app`
+(fenced at `eval_not_tp`), `next` and `lam` at a non-empty context (the
+confinement `Denote.lean` §3 measures), and `fix` (its row needs a `FixRow` the
+`Model` does not carry). The census is a theorem per constructor — `var`, `unit`,
+`nil`, `gen`/`red`/`obj`/`terminate` through the Choi POINT (`arrowRowOf`),
+`pair`, `lete`, `cons`, `snoc`, `contr`, `weak`, the `next`/`lam` rows at `[]` —
+and the payoff is the campaign's first end-to-end computation: `pair (var 0)
+(var 0)` at `[content, content]` denotes the IDENTITY on the 4-dimensional tensor
+cell, `cons`/`snoc`/`weak`/`contr` instances denote the model's channels, and
+`next^n unit` denotes S3's `tickRow` by running the elaborator instead of by hand.
+The `lete` instance's value is the row chain, and its closed form (the braid) is
+the TRIANGLE coherence, named and not assumed.
+
 The imports below are the closure U3/U4 build on: they are here at U1 so that
 this lane's first `lake build` is the one-time from-source closure build
 (MEASURED 788 s / 3049 targets on 32 cores, 3.4 GB) rather than a surprise in a
@@ -127,6 +146,7 @@ import Companion.DenoteCtx
 import Companion.DenoteLamFix
 import Companion.DenoteLaws
 import Companion.DenoteCone
+import Companion.DenoteTerms
 import Companion.Ind
 
 namespace Companion

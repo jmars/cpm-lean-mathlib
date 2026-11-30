@@ -22,6 +22,7 @@ import Companion.DenoteCtx
 import Companion.DenoteLamFix
 import Companion.DenoteLaws
 import Companion.DenoteCone
+import Companion.DenoteTerms
 import Companion.Ind
 
 /-! ## Companion/Complex.lean — the scalar bridge and its entrywise lift -/
@@ -365,3 +366,26 @@ two structural rows (`contr`, `weak`). `assocInv`'s naturality is the mirror of
 #print axioms Companion.no_fix_of_constTwo
 #print axioms Companion.fixRow_iff_delaySolution
 #print axioms Companion.cone_recovers_guarded_law
+#print axioms Companion.dimOf_pos
+#print axioms Companion.denote?_var_content
+#print axioms Companion.denote?_unit
+#print axioms Companion.denote?_nil
+#print axioms Companion.denote?_gen
+#print axioms Companion.denote?_terminate
+#print axioms Companion.denote?_red
+#print axioms Companion.denote?_obj
+#print axioms Companion.denote_var_eq_id
+#print axioms Companion.tensorFunctorMap_var
+#print axioms Companion.denote_pair_vars
+#print axioms Companion.denote?_pairVV
+#print axioms Companion.denote?_pairVV_apply
+#print axioms Companion.denote?_consVV
+#print axioms Companion.denote?_snocVV
+#print axioms Companion.denote?_weakVar
+#print axioms Companion.denote?_contrVV
+#print axioms Companion.denote?_tickTyped
+#print axioms Companion.denote?_lamId
+#print axioms Companion.denote?_leteVV
+#print axioms Companion.denote?_appGen
+#print axioms Companion.denote?_nextVar
+#print axioms Companion.denote?_fix
