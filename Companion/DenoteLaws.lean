@@ -464,4 +464,478 @@ namespace Companion
       substSplit a τ Δ ΓR u (f ≫ g) = substSplit a σ Δ ΓR u f ≫ g := by
     simp only [substSplit, Category.assoc]
 
+  /-! ## 5. LAW (i) AT THE GENERAL POSITION (`ΓL ≠ []`)
+
+  §4 landed the substitution at the HEAD position and NAMED the general one. The
+  named gap was the inverse associator (§0's finding 3, `DenoteCtx` §13's `contr`
+  gap), and S5 closed it: `assocInv`, its two inverse laws and `assocInvNT` are in
+  the tree (`DenoteCtx` §2/§15), so the recursion below is statable and provable
+  here — no hypothesis stands in for a missing coherence.
+
+  THE RECURSION IS THE SPLIT/UNSPLIT ONE, and the piece that makes it work is
+  §4's `bindSplitInv`: a context `B :: X` is `objOf B ⊗ objOfCtx X` whenever `X`
+  is non-empty, and when `X = []` the fold's "last former bare" makes it
+  `objOf B` instead — `bindSplitInv B []` is the right unitor, a two-sided
+  inverse (`bindSplitInv_inv`), so the boundary costs a case and nothing else. At
+  every step the recursion splits the head off the SUBSTITUTED context,
+  substitutes in the tail, and re-associates: the split/unsplit shape.
+
+  THE BRACKETING IS PART OF THE STATEMENT, and it is what makes the identity case
+  a one-liner: the body's context is written `ΓL ++ ([a] ++ ΓR)` — the
+  hypothesis's singleton INSERTED at position `ΓL` — not `ΓL ++ (a :: ΓR)`.
+  With `Δ = [a]` the substituted context `ΓL ++ (Δ ++ ΓR)` is then the SAME list
+  expression as the body's, so `substCtx_self` is the identity arrow and no
+  mixed-radix reindexing is spent. The two forms agree propositionally
+  (`List.singleton_append`), and `substGen_nil` reads §4's `a :: ΓR` form.
+
+  WHY THE ASSOCIATOR IS NOT SPENT HERE, stated because the brief expected it: the
+  recursion is `bindSplit`/`bindSplitInv` (the fold's own head split, the identity
+  at a non-empty tail), NOT `ctxAppendNT`/`assocInv`. The associator's inverse is
+  what §4's `substSplit` spends to reach the SPLIT form `(a ⊗ ΓR)`; the general
+  position needs the other decomposition — peel one head at a time — and there
+  `bindSplitInv` is exact. `assocInv` is what a SPLIT-form general position would
+  need, and that form is `substSplit` at the tail, which `substGen` reads at the
+  head (`substGen_nil`).
+
+  WHAT IS PROVED. `substCtx` is the general re-association (the substituted
+  context read against the body's), `substGen` is the row it induces, and the two
+  laws §4 proves at the head are proved here for EVERY position:
+
+  * `substGen_identity` — substituting a hypothesis by the identity row on `[a]`
+    returns the body's row EXACTLY, at every `ΓL`, every `ΓR`, and both boundary
+    cases. This is strictly stronger than §4's `substSplit_identity` /
+    `substSplit_identity_single` PAIR: the two cases those had to split are the
+    unitor pair cancelling here (`substCtx_self`), so `substHead_identity` below
+    is the head-position corollary at every tail;
+  * `substGen_comp` — substitution into a composite is the composite;
+  * `substGen_nil` — at `ΓL = []` it IS §4's `substHead`, so the general operator
+    EXTENDS the landed one instead of replacing it;
+  * `substGen_cons` — the split form of the recursion, at the `cons` shape.
+
+  WHAT IS STILL NOT CLAIMED, and why. No equation `denote (spliced) = ...`
+  against dcare's `substFull` is stated: the splice returns its result
+  existentially and no total `denote` on derivations can exist while `app` has no
+  row (§0's finding 2, `Dcare/Bridge.lean:234`). The law is at the ROW grain,
+  where substitution is composition, exactly as §4 frames it. -/
+
+  /-- **The append at a singleton against a NON-EMPTY context is the identity** —
+  the case `ctxAppendNT` §11 does not name (it names the empty one). -/
+  theorem ctxAppendNT_singleton_cons (T U : Dcare.Ty) (rest : List Dcare.Ty) :
+      ctxAppendNT [T] (U :: rest)
+        = 𝟙 (tensorFunctor (objOf T) (objOfCtx (U :: rest))) := rfl
+
+  /-- **`ctxAppendNT` at a singleton IS `bindSplitInv`**: the two definitions
+  case-split identically (the right unitor at `[]`, the identity at a `cons`),
+  which is what lets the general recursion spend `bindSplitInv_inv`. -/
+  theorem ctxAppendNT_singleton (T : Dcare.Ty) (ΓR : List Dcare.Ty) :
+      ctxAppendNT [T] ΓR = bindSplitInv T ΓR := by
+    cases ΓR with
+    | nil => rfl
+    | cons U rest => rfl
+
+  /-- **THE IDENTITY SUBSTITUTION'S ROW on the singleton context `[a]`**: the
+  identity of `objOfCtx [a]`, which IS `objOf a` (`objOfCtx_singleton`). It is a
+  named row because the laws quantify over `u` at the `objOfCtx Δ` grain, where
+  `𝟙 (objOf a)` would need the fold's clause unfolded and this does not. -/
+  noncomputable def substId (a : Dcare.Ty) : objOfCtx [a] ⟶ objOf a := 𝟙 (objOfCtx [a])
+
+  /-- The identity substitution is the identity arrow. -/
+  theorem substId_eq_id (a : Dcare.Ty) : substId a = 𝟙 (objOf a) := rfl
+
+  /-- **THE GENERAL RE-ASSOCIATION**: the substituted context `ΓL ++ (Δ ++ ΓR)`
+  read against the body's `ΓL ++ ([a] ++ ΓR)`, with `u` replacing the hypothesis
+  `a`. Recursion on `ΓL`: the `[]` case is §4's head composite without the body's
+  row, and the `B :: rest` case splits the head off, substitutes in the tail and
+  puts the head back. -/
+  noncomputable def substCtx (a : Dcare.Ty) (Δ : List Dcare.Ty)
+      (u : objOfCtx Δ ⟶ objOf a) : (ΓL ΓR : List Dcare.Ty) →
+      (objOfCtx (ΓL ++ (Δ ++ ΓR)) ⟶ objOfCtx (ΓL ++ ([a] ++ ΓR)))
+    | [], ΓR => ctxAppendNT Δ ΓR ≫ tensorFunctorMap u (𝟙 (objOfCtx ΓR)) ≫ bindSplit a ΓR
+    | B :: rest, ΓR =>
+        bindSplitInv B (rest ++ (Δ ++ ΓR)) ≫
+          tensorFunctorMap (𝟙 (objOf B)) (substCtx a Δ u rest ΓR) ≫
+          bindSplit B (rest ++ ([a] ++ ΓR))
+
+  /-- **THE SUBSTITUTION AT AN ARBITRARY POSITION**: the body's row at
+  `ΓL ++ ([a] ++ ΓR)`, composed with the general re-association. At `ΓL = []`
+  this is §4's `substHead` (`substGen_nil`). -/
+  noncomputable def substGen (a σ : Dcare.Ty) (Δ ΓR : List Dcare.Ty)
+      (u : objOfCtx Δ ⟶ objOf a) (ΓL : List Dcare.Ty)
+      (f : objOfCtx (ΓL ++ ([a] ++ ΓR)) ⟶ objOf σ) :
+      objOfCtx (ΓL ++ (Δ ++ ΓR)) ⟶ objOf σ :=
+    substCtx a Δ u ΓL ΓR ≫ f
+
+  /-- The recursion at the empty position: §4's head composite. -/
+  theorem substCtx_nil (a : Dcare.Ty) (Δ ΓR : List Dcare.Ty)
+      (u : objOfCtx Δ ⟶ objOf a) :
+      substCtx a Δ u [] ΓR
+        = ctxAppendNT Δ ΓR ≫ tensorFunctorMap u (𝟙 (objOfCtx ΓR)) ≫ bindSplit a ΓR := rfl
+
+  /-- The recursion's step: split the head off, substitute in the tail, re-associate. -/
+  theorem substCtx_cons (a : Dcare.Ty) (Δ ΓR : List Dcare.Ty)
+      (u : objOfCtx Δ ⟶ objOf a) (B : Dcare.Ty) (rest : List Dcare.Ty) :
+      substCtx a Δ u (B :: rest) ΓR
+        = bindSplitInv B (rest ++ (Δ ++ ΓR)) ≫
+            tensorFunctorMap (𝟙 (objOf B)) (substCtx a Δ u rest ΓR) ≫
+            bindSplit B (rest ++ ([a] ++ ΓR)) := rfl
+
+  /-- **THE IDENTITY SUBSTITUTION IS THE IDENTITY, AT EVERY POSITION.** The two
+  boundary cases §4 had to split are absorbed by `bindSplitInv_inv`: the head's
+  re-association and its inverse cancel, at `ΓR = []` (where both are the right
+  unitor pair) as well as at a `cons`, and at every `ΓL`. The `ΓR = []` case is
+  the only one that has to be opened, because the fold's clause is what makes the
+  unitor pair appear there. -/
+  theorem substCtx_self (a : Dcare.Ty) (ΓL ΓR : List Dcare.Ty) :
+      substCtx a [a] (substId a) ΓL ΓR = 𝟙 (objOfCtx (ΓL ++ ([a] ++ ΓR))) := by
+    induction ΓL with
+    | nil =>
+        cases ΓR with
+        | nil =>
+            show unitorRNT (objOf a) ≫ tensorFunctorMap (𝟙 (objOf a)) (𝟙 unitFun) ≫
+                unitorRInvNT (objOf a) = 𝟙 (objOf a)
+            rw [tensorFunctorMap_id, Category.id_comp]
+            exact unitorRNT_comp (objOf a)
+        | cons C rest =>
+            show 𝟙 (tensorFunctor (objOf a) (objOfCtx (C :: rest))) ≫
+                tensorFunctorMap (𝟙 (objOf a)) (𝟙 (objOfCtx (C :: rest))) ≫
+                𝟙 (tensorFunctor (objOf a) (objOfCtx (C :: rest)))
+              = 𝟙 (objOfCtx (a :: (C :: rest)))
+            rw [tensorFunctorMap_id, Category.id_comp, Category.comp_id]
+            rfl
+    | cons B rest ih =>
+        show bindSplitInv B (rest ++ ([a] ++ ΓR)) ≫
+            tensorFunctorMap (𝟙 (objOf B)) (substCtx a [a] (substId a) rest ΓR) ≫
+            bindSplit B (rest ++ ([a] ++ ΓR))
+          = 𝟙 (objOfCtx ((B :: rest) ++ ([a] ++ ΓR)))
+        rw [ih, tensorFunctorMap_id, Category.id_comp]
+        exact bindSplitInv_inv B (rest ++ ([a] ++ ΓR))
+
+  /-- **THE SUBSTITUTION LEMMA'S IDENTITY LAW AT THE GENERAL POSITION** — §4's two
+  boundary cases, one statement, for every `ΓL` and `ΓR`. -/
+  theorem substGen_identity (a σ : Dcare.Ty) (ΓR ΓL : List Dcare.Ty)
+      (f : objOfCtx (ΓL ++ ([a] ++ ΓR)) ⟶ objOf σ) :
+      substGen a σ [a] ΓR (substId a) ΓL f = f := by
+    show substCtx a [a] (substId a) ΓL ΓR ≫ f = f
+    rw [substCtx_self]
+    exact Category.id_comp f
+
+  /-- **AGREEMENT WITH §4 AT THE HEAD POSITION**: `ΓL = []` is `substHead`, so the
+  general operator refines the landed one. -/
+  theorem substGen_nil (a σ : Dcare.Ty) (Δ ΓR : List Dcare.Ty)
+      (u : objOfCtx Δ ⟶ objOf a) (f : objOfCtx (a :: ΓR) ⟶ objOf σ) :
+      substGen a σ Δ ΓR u [] f = substHead a σ Δ ΓR u f := by
+    show (ctxAppendNT Δ ΓR ≫ tensorFunctorMap u (𝟙 (objOfCtx ΓR)) ≫ bindSplit a ΓR) ≫ f
+      = ctxAppendNT Δ ΓR ≫ tensorFunctorMap u (𝟙 (objOfCtx ΓR)) ≫ (bindSplit a ΓR ≫ f)
+    simp only [Category.assoc]
+
+  /-- **… AND AT §4's OWN GRAIN**: at the head position the identity substitution
+  is the identity for EVERY tail — what §4 could state only in two cases
+  (`substSplit_identity` for a non-empty tail, `substSplit_identity_single` where
+  the right unitor shows). -/
+  theorem substHead_identity (a σ : Dcare.Ty) (ΓR : List Dcare.Ty)
+      (f : objOfCtx (a :: ΓR) ⟶ objOf σ) :
+      substHead a σ [a] ΓR (substId a) f = f := by
+    rw [← substGen_nil]
+    exact substGen_identity a σ ΓR [] f
+
+  /-- **COMPOSITIONALITY AT THE GENERAL POSITION**: substituting into a composite
+  of rows is the composite of the substitutions. -/
+  theorem substGen_comp (a σ τ : Dcare.Ty) (Δ ΓR : List Dcare.Ty)
+      (u : objOfCtx Δ ⟶ objOf a) (ΓL : List Dcare.Ty)
+      (f : objOfCtx (ΓL ++ ([a] ++ ΓR)) ⟶ objOf σ) (g : objOf σ ⟶ objOf τ) :
+      substGen a τ Δ ΓR u ΓL (f ≫ g) = substGen a σ Δ ΓR u ΓL f ≫ g := by
+    rw [substGen, substGen, Category.assoc]
+
+  /-! ## 6. THE `lete` COHERENCE: WHICH ROUTE THE CALCULUS NEEDS
+
+  S2c landed `leteCoherence` (`DenoteCtx` §14) as the composite
+
+      (A⊗B)⊗Γ₂ --β--> Γ₂⊗(A⊗B) --α--> (Γ₂⊗A)⊗B --β--> B⊗(Γ₂⊗A) --𝟙⊗β--> B⊗(A⊗Γ₂)
+
+  and S5's note left open whether it agrees with the shorter INVERSE-ASSOCIATOR
+  route `(β_{A,B} ⊗ 𝟙) ≫ α⁻¹_{B,A,Γ₂}`. This section answers it.
+
+  (1) WHAT dcare's RULE ASKS FOR (measured, `Dcare/Typing.lean:63-66`): the
+  `lete` rule types its body at `b :: a :: Γ₂` and its scrutinee at
+  `(.tensor a b)`, with the conclusion at `Γ₁ ++ Γ₂`. So the row must be a
+  morphism `(A ⊗ B) ⊗ Γ₂ ⟶ B ⊗ (A ⊗ Γ₂)` — the transposition of the first two
+  factors with `Γ₂` held last. THE TYPING CONSTRAINS THE PERMUTATION AND NOT THE
+  ROUTE: it never distinguishes a bracketing of the walk, so either route is an
+  admissible witness and neither is "the" coherence the calculus demands. What
+  the calculus needs is the PERMUTATION; the inverse-associator route is the
+  shortest walk to it (ONE braid and ONE inverse associator against the landed
+  route's three braids and one associator), and it is the same shape `contr`
+  spends (`copyNT ≫ assocInvNT`, `DenoteCtx` §15).
+
+  (2) BOTH ROUTES ARE ISOMORPHISMS between the same two objects — proved below
+  (`leteCoherence_inv`, `leteInvAssocRoute_inv`), so "are they equal" is a
+  well-posed question and a positive answer would make them interchangeable
+  witnesses.
+
+  (3) THE EQUALITY IS PROVED AT THE EMPTY TAIL and NOT PROVED ABOVE IT:
+    * `Γ₂ = []` — the two routes differ only by whether the trailing unit is
+      dropped before or after the braid, and `unitorRInvNT_braidNT` is exactly
+      the unitor's naturality at the braid (§9's `unitorRInv_nat`), so
+      `leteCoherence_eq_invAssocRoute_nil` is PROVED.
+    * `Γ₂ = C :: rest` — the two routes are the same permutation of the three
+      factors, so their equality is an instance of the SYMMETRIC MONOIDAL
+      COHERENCE, i.e. of the braid/associator hexagons
+
+          α_{X,Y,Z} ≫ β_{X,Y⊗Z} ≫ α_{Y,Z,X}
+            = (β_{X,Y} ⊗ 𝟙_Z) ≫ α_{Y,X,Z} ≫ (𝟙_Y ⊗ β_{X,Z}),
+          β_{X⊗Y,Z} ≫ α⁻¹_{Z,X,Y} ≫ β_{Z⊗X,Y}
+            = α_{X,Y,Z} ≫ β_{X,Y⊗Z} ≫ α_{Y,Z,X},
+
+      at the CPM grain. The campaign has the braid's INVOLUTION
+      (`braidChan_braid`, `braidNT_braid`) and the associator's INVERSE LAWS, but
+      NOT the braid/associator interaction: no hexagon is proved anywhere in the
+      tree, and neither is the pentagon. So the general equality is NOT a
+      consequence of what is landed, and it is not claimed here — it is stated as
+      the named residual above rather than papered over with an unproved name.
+      What the pair of hexagons buys, if a later unit proves them, is
+      `leteCoherence a b Γ₂ = leteInvAssocRoute a b Γ₂` at EVERY `Γ₂`. -/
+
+  /-- **The braid is an involution at the natural-transformation grain** — the
+  symmetry axiom, componentwise §2's `braidChan_braid`. -/
+  theorem braidNT_braid (F G : ℕᵒᵖ ⥤ CPM) :
+      braidNT F G ≫ braidNT G F = 𝟙 (tensorFunctor F G) := by
+    refine NatTrans.ext ?_
+    funext n
+    rw [NatTrans.comp_app, NatTrans.id_app]
+    exact braidChan_braid (F.obj n).dim (G.obj n).dim
+
+  /-- **The pointwise tensor is functorial on transformations**: with
+  `tensorFunctorMap_id` this is what lets a composite of reindexings be
+  cancelled factor by factor. -/
+  theorem tensorFunctorMap_comp {F G F' G' F'' G'' : ℕᵒᵖ ⥤ CPM}
+      (φ : F ⟶ F') (φ' : F' ⟶ F'') (ψ : G ⟶ G') (ψ' : G' ⟶ G'') :
+      tensorFunctorMap φ ψ ≫ tensorFunctorMap φ' ψ'
+        = tensorFunctorMap (φ ≫ φ') (ψ ≫ ψ') := by
+    refine NatTrans.ext ?_
+    funext n
+    show kronArrow (φ.app n) (ψ.app n) ≫ kronArrow (φ'.app n) (ψ'.app n)
+      = kronArrow ((φ ≫ φ').app n) ((ψ ≫ ψ').app n)
+    rw [NatTrans.comp_app, NatTrans.comp_app, kronArrow_map_comp]
+
+  /-- **A braid inside a tensor cancels against its own inverse** — the shape the
+  `lete` coherences consume (`𝟙 ⊗ β` twice). -/
+  theorem tensorFunctorMap_braid_cancel (X F G : ℕᵒᵖ ⥤ CPM) :
+      tensorFunctorMap (𝟙 X) (braidNT F G) ≫ tensorFunctorMap (𝟙 X) (braidNT G F)
+        = 𝟙 (tensorFunctor X (tensorFunctor F G)) := by
+    rw [tensorFunctorMap_comp, braidNT_braid, Category.id_comp, tensorFunctorMap_id]
+
+  /-- **The associator's inverse law at the transformation grain**, one way:
+  `α⁻¹ ≫ α = 𝟙`, componentwise §2's `assocInv_assocChan`. -/
+  theorem assocInvNT_comp (F G H : ℕᵒᵖ ⥤ CPM) :
+      assocInvNT F G H ≫ assocNT F G H = 𝟙 (tensorFunctor (tensorFunctor F G) H) := by
+    refine NatTrans.ext ?_
+    funext n
+    rw [NatTrans.comp_app, NatTrans.id_app]
+    exact assocInv_assocChan (F.obj n).dim (G.obj n).dim (H.obj n).dim
+
+  /-- … and the other, `α ≫ α⁻¹ = 𝟙`, componentwise §2's `assocChan_assocInv`. -/
+  theorem assocNT_comp (F G H : ℕᵒᵖ ⥤ CPM) :
+      assocNT F G H ≫ assocInvNT F G H = 𝟙 (tensorFunctor F (tensorFunctor G H)) := by
+    refine NatTrans.ext ?_
+    funext n
+    rw [NatTrans.comp_app, NatTrans.id_app]
+    exact assocChan_assocInv (F.obj n).dim (G.obj n).dim (H.obj n).dim
+
+  /-- **THE INVERSE-ASSOCIATOR ROUTE** for the `lete` coherence: one braid of the
+  two components, then — at a non-empty tail — the INVERSE associator putting them
+  back inside the fold, or — at the empty tail — the dropped unit. This is the
+  walk `contr` uses (`copyNT ≫ assocInvNT`, `DenoteCtx` §15), and §6(1) is why it
+  is an admissible witness of the same permutation as `leteCoherence`. -/
+  noncomputable def leteInvAssocRoute (a b : Dcare.Ty) : (Γ₂ : List Dcare.Ty) →
+      (tensorFunctor (tensorFunctor (objOf a) (objOf b)) (objOfCtx Γ₂) ⟶
+        objOfCtx (b :: a :: Γ₂))
+    | [] => tensorFunctorMap (braidNT (objOf a) (objOf b)) (𝟙 unitFun) ≫
+        unitorRInvNT (tensorFunctor (objOf b) (objOf a))
+    | C :: rest =>
+        tensorFunctorMap (braidNT (objOf a) (objOf b)) (𝟙 (objOfCtx (C :: rest))) ≫
+          assocInvNT (objOf b) (objOf a) (objOfCtx (C :: rest))
+
+  /-- **The landed route's inverse** — §6(2), written out so the isomorphism is a
+  name and not a claim. -/
+  noncomputable def leteCoherenceInv (a b : Dcare.Ty) : (Γ₂ : List Dcare.Ty) →
+      (objOfCtx (b :: a :: Γ₂) ⟶
+        tensorFunctor (tensorFunctor (objOf a) (objOf b)) (objOfCtx Γ₂))
+    | [] => braidNT (objOf b) (objOf a) ≫ unitorRNT (tensorFunctor (objOf a) (objOf b))
+    | C :: rest =>
+        tensorFunctorMap (𝟙 (objOf b)) (braidNT (objOf a) (objOfCtx (C :: rest))) ≫
+          braidNT (objOf b) (tensorFunctor (objOfCtx (C :: rest)) (objOf a)) ≫
+          assocInvNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+          braidNT (objOfCtx (C :: rest)) (tensorFunctor (objOf a) (objOf b))
+
+  /-- **The inverse-associator route's inverse** — §6(2), second half. -/
+  noncomputable def leteInvAssocRouteInv (a b : Dcare.Ty) : (Γ₂ : List Dcare.Ty) →
+      (objOfCtx (b :: a :: Γ₂) ⟶
+        tensorFunctor (tensorFunctor (objOf a) (objOf b)) (objOfCtx Γ₂))
+    | [] => unitorRNT (tensorFunctor (objOf b) (objOf a)) ≫
+        tensorFunctorMap (braidNT (objOf b) (objOf a)) (𝟙 unitFun)
+    | C :: rest =>
+        assocNT (objOf b) (objOf a) (objOfCtx (C :: rest)) ≫
+          tensorFunctorMap (braidNT (objOf b) (objOf a)) (𝟙 (objOfCtx (C :: rest)))
+
+  /-- **The landed route IS an isomorphism** — §6(2): its inverse is
+  `leteCoherenceInv`, factor by factor (the braid's involution, the associator's
+  inverse law, the tensor map's composition law). -/
+  theorem leteCoherence_inv (a b : Dcare.Ty) (Γ₂ : List Dcare.Ty) :
+      leteCoherence a b Γ₂ ≫ leteCoherenceInv a b Γ₂
+        = 𝟙 (tensorFunctor (tensorFunctor (objOf a) (objOf b)) (objOfCtx Γ₂)) := by
+    cases Γ₂ with
+    | nil =>
+        show (unitorRInvNT (tensorFunctor (objOf a) (objOf b)) ≫
+            braidNT (objOf a) (objOf b)) ≫
+          (braidNT (objOf b) (objOf a) ≫ unitorRNT (tensorFunctor (objOf a) (objOf b)))
+          = 𝟙 (tensorFunctor (tensorFunctor (objOf a) (objOf b)) unitFun)
+        calc (unitorRInvNT (tensorFunctor (objOf a) (objOf b)) ≫
+              braidNT (objOf a) (objOf b)) ≫
+              (braidNT (objOf b) (objOf a) ≫
+                unitorRNT (tensorFunctor (objOf a) (objOf b)))
+            = unitorRInvNT (tensorFunctor (objOf a) (objOf b)) ≫
+                (braidNT (objOf a) (objOf b) ≫ braidNT (objOf b) (objOf a)) ≫
+                unitorRNT (tensorFunctor (objOf a) (objOf b)) := by
+              simp only [Category.assoc]
+          _ = unitorRInvNT (tensorFunctor (objOf a) (objOf b)) ≫
+                unitorRNT (tensorFunctor (objOf a) (objOf b)) := by
+              rw [braidNT_braid, Category.id_comp]
+          _ = 𝟙 (tensorFunctor (tensorFunctor (objOf a) (objOf b)) unitFun) :=
+              unitorRInvNT_comp (tensorFunctor (objOf a) (objOf b))
+    | cons C rest =>
+        show (braidNT (tensorFunctor (objOf a) (objOf b)) (objOfCtx (C :: rest)) ≫
+            assocNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+            braidNT (tensorFunctor (objOfCtx (C :: rest)) (objOf a)) (objOf b) ≫
+            tensorFunctorMap (𝟙 (objOf b)) (braidNT (objOfCtx (C :: rest)) (objOf a))) ≫
+          (tensorFunctorMap (𝟙 (objOf b)) (braidNT (objOf a) (objOfCtx (C :: rest))) ≫
+            braidNT (objOf b) (tensorFunctor (objOfCtx (C :: rest)) (objOf a)) ≫
+            assocInvNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+            braidNT (objOfCtx (C :: rest)) (tensorFunctor (objOf a) (objOf b)))
+          = 𝟙 _
+        calc (braidNT (tensorFunctor (objOf a) (objOf b)) (objOfCtx (C :: rest)) ≫
+              assocNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+              braidNT (tensorFunctor (objOfCtx (C :: rest)) (objOf a)) (objOf b) ≫
+              tensorFunctorMap (𝟙 (objOf b)) (braidNT (objOfCtx (C :: rest)) (objOf a))) ≫
+              (tensorFunctorMap (𝟙 (objOf b)) (braidNT (objOf a) (objOfCtx (C :: rest))) ≫
+                braidNT (objOf b) (tensorFunctor (objOfCtx (C :: rest)) (objOf a)) ≫
+                assocInvNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+                braidNT (objOfCtx (C :: rest)) (tensorFunctor (objOf a) (objOf b)))
+            = braidNT (tensorFunctor (objOf a) (objOf b)) (objOfCtx (C :: rest)) ≫
+                assocNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+                braidNT (tensorFunctor (objOfCtx (C :: rest)) (objOf a)) (objOf b) ≫
+                (tensorFunctorMap (𝟙 (objOf b)) (braidNT (objOfCtx (C :: rest)) (objOf a)) ≫
+                  tensorFunctorMap (𝟙 (objOf b))
+                    (braidNT (objOf a) (objOfCtx (C :: rest)))) ≫
+                braidNT (objOf b) (tensorFunctor (objOfCtx (C :: rest)) (objOf a)) ≫
+                assocInvNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+                braidNT (objOfCtx (C :: rest)) (tensorFunctor (objOf a) (objOf b)) := by
+              simp only [Category.assoc]
+          _ = braidNT (tensorFunctor (objOf a) (objOf b)) (objOfCtx (C :: rest)) ≫
+                assocNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+                braidNT (tensorFunctor (objOfCtx (C :: rest)) (objOf a)) (objOf b) ≫
+                braidNT (objOf b) (tensorFunctor (objOfCtx (C :: rest)) (objOf a)) ≫
+                assocInvNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+                braidNT (objOfCtx (C :: rest)) (tensorFunctor (objOf a) (objOf b)) := by
+              rw [tensorFunctorMap_braid_cancel, Category.id_comp]
+          _ = braidNT (tensorFunctor (objOf a) (objOf b)) (objOfCtx (C :: rest)) ≫
+                assocNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+                (braidNT (tensorFunctor (objOfCtx (C :: rest)) (objOf a)) (objOf b) ≫
+                  braidNT (objOf b) (tensorFunctor (objOfCtx (C :: rest)) (objOf a))) ≫
+                assocInvNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+                braidNT (objOfCtx (C :: rest)) (tensorFunctor (objOf a) (objOf b)) := by
+              simp only [Category.assoc]
+          _ = braidNT (tensorFunctor (objOf a) (objOf b)) (objOfCtx (C :: rest)) ≫
+                assocNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+                assocInvNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+                braidNT (objOfCtx (C :: rest)) (tensorFunctor (objOf a) (objOf b)) := by
+              rw [braidNT_braid, Category.id_comp]
+          _ = braidNT (tensorFunctor (objOf a) (objOf b)) (objOfCtx (C :: rest)) ≫
+                (assocNT (objOfCtx (C :: rest)) (objOf a) (objOf b) ≫
+                  assocInvNT (objOfCtx (C :: rest)) (objOf a) (objOf b)) ≫
+                braidNT (objOfCtx (C :: rest)) (tensorFunctor (objOf a) (objOf b)) := by
+              simp only [Category.assoc]
+          _ = 𝟙 _ := by
+              rw [assocNT_comp, Category.id_comp, braidNT_braid]
+
+  /-- **The inverse-associator route IS an isomorphism** — §6(2), second half. -/
+  theorem leteInvAssocRoute_inv (a b : Dcare.Ty) (Γ₂ : List Dcare.Ty) :
+      leteInvAssocRoute a b Γ₂ ≫ leteInvAssocRouteInv a b Γ₂
+        = 𝟙 (tensorFunctor (tensorFunctor (objOf a) (objOf b)) (objOfCtx Γ₂)) := by
+    cases Γ₂ with
+    | nil =>
+        show (tensorFunctorMap (braidNT (objOf a) (objOf b)) (𝟙 unitFun) ≫
+            unitorRInvNT (tensorFunctor (objOf b) (objOf a))) ≫
+          (unitorRNT (tensorFunctor (objOf b) (objOf a)) ≫
+            tensorFunctorMap (braidNT (objOf b) (objOf a)) (𝟙 unitFun))
+          = 𝟙 (tensorFunctor (tensorFunctor (objOf a) (objOf b)) unitFun)
+        calc (tensorFunctorMap (braidNT (objOf a) (objOf b)) (𝟙 unitFun) ≫
+              unitorRInvNT (tensorFunctor (objOf b) (objOf a))) ≫
+              (unitorRNT (tensorFunctor (objOf b) (objOf a)) ≫
+                tensorFunctorMap (braidNT (objOf b) (objOf a)) (𝟙 unitFun))
+            = tensorFunctorMap (braidNT (objOf a) (objOf b)) (𝟙 unitFun) ≫
+                (unitorRInvNT (tensorFunctor (objOf b) (objOf a)) ≫
+                  unitorRNT (tensorFunctor (objOf b) (objOf a))) ≫
+                tensorFunctorMap (braidNT (objOf b) (objOf a)) (𝟙 unitFun) := by
+              simp only [Category.assoc]
+          _ = tensorFunctorMap (braidNT (objOf a) (objOf b)) (𝟙 unitFun) ≫
+                tensorFunctorMap (braidNT (objOf b) (objOf a)) (𝟙 unitFun) := by
+              rw [unitorRInvNT_comp, Category.id_comp]
+          _ = 𝟙 (tensorFunctor (tensorFunctor (objOf a) (objOf b)) unitFun) := by
+              rw [tensorFunctorMap_comp, braidNT_braid, Category.id_comp,
+                tensorFunctorMap_id]
+    | cons C rest =>
+        show (tensorFunctorMap (braidNT (objOf a) (objOf b)) (𝟙 (objOfCtx (C :: rest))) ≫
+            assocInvNT (objOf b) (objOf a) (objOfCtx (C :: rest))) ≫
+          (assocNT (objOf b) (objOf a) (objOfCtx (C :: rest)) ≫
+            tensorFunctorMap (braidNT (objOf b) (objOf a)) (𝟙 (objOfCtx (C :: rest))))
+          = 𝟙 _
+        calc (tensorFunctorMap (braidNT (objOf a) (objOf b)) (𝟙 (objOfCtx (C :: rest))) ≫
+              assocInvNT (objOf b) (objOf a) (objOfCtx (C :: rest))) ≫
+              (assocNT (objOf b) (objOf a) (objOfCtx (C :: rest)) ≫
+                tensorFunctorMap (braidNT (objOf b) (objOf a)) (𝟙 (objOfCtx (C :: rest))))
+            = tensorFunctorMap (braidNT (objOf a) (objOf b)) (𝟙 (objOfCtx (C :: rest))) ≫
+                (assocInvNT (objOf b) (objOf a) (objOfCtx (C :: rest)) ≫
+                  assocNT (objOf b) (objOf a) (objOfCtx (C :: rest))) ≫
+                tensorFunctorMap (braidNT (objOf b) (objOf a)) (𝟙 (objOfCtx (C :: rest))) := by
+              simp only [Category.assoc]
+          _ = tensorFunctorMap (braidNT (objOf a) (objOf b)) (𝟙 (objOfCtx (C :: rest))) ≫
+                tensorFunctorMap (braidNT (objOf b) (objOf a)) (𝟙 (objOfCtx (C :: rest))) := by
+              rw [assocInvNT_comp, Category.id_comp]
+          _ = 𝟙 _ := by
+              rw [tensorFunctorMap_comp, braidNT_braid, Category.id_comp,
+                tensorFunctorMap_id]
+
+  /-- **The unitor's naturality AT THE BRAID** — the one coherence the empty tail
+  needs: dropping the trailing unit before the braid is the same as after it. -/
+  theorem unitorRInvNT_braidNT (F G : ℕᵒᵖ ⥤ CPM) :
+      unitorRInvNT (tensorFunctor F G) ≫ braidNT F G
+        = tensorFunctorMap (braidNT F G) (𝟙 unitFun) ≫ unitorRInvNT (tensorFunctor G F) := by
+    refine NatTrans.ext ?_
+    funext n
+    rw [NatTrans.comp_app, NatTrans.comp_app]
+    exact (unitorRInv_nat (braidChan (F.obj n).dim (G.obj n).dim)).symm
+
+  /-- **THE ROUTES AGREE AT THE EMPTY TAIL** — §6(3)'s proved case. -/
+  theorem leteCoherence_eq_invAssocRoute_nil (a b : Dcare.Ty) :
+      leteCoherence a b [] = leteInvAssocRoute a b [] :=
+    unitorRInvNT_braidNT (objOf a) (objOf b)
+
+  /-- **THE SPLIT FORM OF THE RECURSION**: at `ΓL = B :: rest` the general row is
+  the head's re-association, the TAIL's substitution tensored with the head, and
+  the body's row — the split the brief names, one grain below `substCtx_cons`. -/
+  theorem substGen_cons (a σ : Dcare.Ty) (Δ ΓR : List Dcare.Ty)
+      (u : objOfCtx Δ ⟶ objOf a) (B : Dcare.Ty) (rest : List Dcare.Ty)
+      (f : objOfCtx (B :: (rest ++ ([a] ++ ΓR))) ⟶ objOf σ) :
+      substGen a σ Δ ΓR u (B :: rest) f =
+        bindSplitInv B (rest ++ (Δ ++ ΓR)) ≫
+          tensorFunctorMap (𝟙 (objOf B)) (substCtx a Δ u rest ΓR) ≫
+          bindSplit B (rest ++ ([a] ++ ΓR)) ≫ f := by
+    show (bindSplitInv B (rest ++ (Δ ++ ΓR)) ≫
+        tensorFunctorMap (𝟙 (objOf B)) (substCtx a Δ u rest ΓR) ≫
+        bindSplit B (rest ++ ([a] ++ ΓR))) ≫ f =
+      bindSplitInv B (rest ++ (Δ ++ ΓR)) ≫
+        tensorFunctorMap (𝟙 (objOf B)) (substCtx a Δ u rest ΓR) ≫
+        bindSplit B (rest ++ ([a] ++ ΓR)) ≫ f
+    simp only [Category.assoc]
+
 end Companion

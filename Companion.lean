@@ -71,6 +71,21 @@ after measuring that dcare REFUTES the term-level bridge (`Bridge.lean` §4) and
 the general position needs the inverse associator — the same gap `DenoteCtx` §13
 names for `contr`.
 
+`Companion/DenoteLaws.lean` §5-§6 (S6) finish law (i) and settle S2c's flagged
+choice. §5 is the GENERAL-POSITION substitution: `substCtx`/`substGen` re-associate
+the substituted context against the body's by the split/unsplit recursion (one head
+at a time, `bindSplitInv`'s two-sided inverse carrying the `ΓR = []` boundary), and
+the identity law holds at EVERY position in one statement (`substGen_identity`) —
+strictly stronger than §4's two-case pair — with `substGen_nil` proving the general
+operator EXTENDS §4's `substHead`. §6 is the `lete` coherence: the typing
+(`Dcare/Typing.lean:63-66`) asks for the PERMUTATION `(A⊗B)⊗Γ₂ ⟶ B⊗(A⊗Γ₂)` and not
+for a route, so the inverse-associator route (`leteInvAssocRoute`) and the landed
+`leteCoherence` are both admissible witnesses; both are PROVED isomorphisms
+(`leteCoherence_inv`, `leteInvAssocRoute_inv`), the two routes are PROVED equal at
+the empty tail (`leteCoherence_eq_invAssocRoute_nil`, via the unitor's naturality
+at the braid), and above it their equality is the symmetric-monoidal hexagon, which
+the tree does not have — stated as the named residual rather than assumed.
+
 The imports below are the closure U3/U4 build on: they are here at U1 so that
 this lane's first `lake build` is the one-time from-source closure build
 (MEASURED 788 s / 3049 targets on 32 cores, 3.4 GB) rather than a surprise in a
