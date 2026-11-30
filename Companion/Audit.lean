@@ -312,3 +312,14 @@ and the context table (S2's object side) -/
 #print axioms Companion.unitorRInv_comp
 #print axioms Companion.unitorRNT_comp
 #print axioms Companion.unitorR_comp
+
+/-! ## Companion/DenoteCtx.lean §2 + §15 — S5: the inverse associator and the
+two structural rows (`contr`, `weak`). `assocInv`'s naturality is the mirror of
+§8's `assoc_nat`; the constancy unit is what dcare's non-linearity gate buys. -/
+
+#print axioms Companion.assocChan_assocInv
+#print axioms Companion.assocInv_assocChan
+#print axioms Companion.assocInv_tp
+#print axioms Companion.assocInv_nat
+#print axioms Companion.tensorFunctor_constFun
+#print axioms Companion.objOf_eq_constFun_of_not_linear

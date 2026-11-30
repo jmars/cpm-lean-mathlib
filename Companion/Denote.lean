@@ -80,7 +80,7 @@ namespace Companion
 
   /-! ## 1. The model: what the calculus does not force (plan R3) -/
 
-  /-- **THE MODEL'S DATA.** Seven channels and one effect, each a place where the
+  /-- **THE MODEL'S DATA.** Nine channels and one effect, each a place where the
   calculus's own constants meet a choice no lane forces. A row of §2 that reads a
   field is a row whose content IS the model — which is exactly plan R3's demand that
   Q1's content be visible in the table instead of hidden behind a chosen channel.
@@ -131,6 +131,40 @@ namespace Companion
     content to a trace. The lane's finite-trace level family has the coproduct
     injections (`Cpm.copair_tp`), not this channel, so it too is a MODEL choice. -/
     snocChan : tensorFunctor traceFun contentFun ⟶ traceFun
+    /-- **`contrChan` — a COPY channel at an arbitrary dimension**: `d ⟶ d ⊗ d`.
+    dcare's `contr` rule (dcare/lean/Dcare/Typing.lean:98-100) duplicates a
+    NON-LINEAR hypothesis `k` (`hk : k.isLinear = false`), and the public lane has
+    the copy only at `Bool` (`Cpm.copy_tp`, cpm-lean/Cpm/Classical.lean:78, with
+    `copy_not_unital` beside it), so at an arbitrary dimension it is a MODEL
+    choice — the field is the honest statement that a model must supply one.
+
+    THE GRAIN, and why the factor is a CONSTANT clause rather than an arbitrary
+    one: copy is NOT natural at an arbitrary factor, so a field
+    `F ⟶ F ⊗ F` quantified over all functors would be a demand no model can meet
+    (`streamFun`'s dephasing tick is the near miss that makes the point). Between
+    CONSTANT clauses naturality is automatic (`constFun_map_apply`), so this
+    field IS the cell-grain copy — one channel `d ⟶ d ⊗ d` per dimension, by
+    `constFun_component_rigid` (Companion/DenoteLamFix.lean §3) — written in the
+    shape a row consumes. The row reaches it at `objOf k`'s clause through
+    `objOf_eq_constFun_of_not_linear` (Companion/DenoteCtx.lean §15), and THAT is
+    where the non-linearity gate is spent. -/
+    contrChan : (d : ℕ) → (constFun d ⟶ tensorFunctor (constFun d) (constFun d))
+    /-- **`weakChan` — a DISCARD channel**, partial-trace-shaped: `F ⊗ G ⟶ G`,
+    dropping the first factor. dcare's `weak` rule (Typing.lean:107-108) adds a
+    non-linear hypothesis and lifts the term, so the row needs
+    `objOf k ⊗ objOfCtx Γ ⟶ objOfCtx Γ`. S2c's report corrects the earlier
+    "unitor" phrasing: the inverse unitor would be `(objOf k ⊗ 1) ⟶ objOf k`,
+    while this drops `objOf k` itself, and the lane states it only at `Bool`
+    (`Cpm.trace_out_tp`, cpm-lean/Cpm/CPM.lean:110).
+
+    THE GRAIN: a natural transformation for every PAIR of factors, with NO
+    naturality demanded in the factor (the field quantifies over `F` and `G` and
+    asks for no square between different factors — the level-naturality is part
+    of the arrow type, as it is for every row of the table). A partial trace is
+    level-natural for every factor, which is why this field carries no
+    non-linearity gate: the row holds for EVERY `k`, a strictly stronger
+    statement than dcare's rule. -/
+    weakChan : (F G : ℕᵒᵖ ⥤ CPM) → (tensorFunctor F G ⟶ G)
     /-- The Q1 joint-observable form: an effect on the tower's cell. -/
     objEffect : Mat (Fin 2) (Fin 2)
     /-- The effect's own witness: PSD with PSD complement. -/

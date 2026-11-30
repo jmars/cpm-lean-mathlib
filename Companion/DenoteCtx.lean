@@ -48,7 +48,24 @@
   and the dropped unit on its boundary. §13 names what is still missing and why:
   `contr` a copy channel at an arbitrary dimension plus an inverse associator,
   `weak` a DISCARD channel on the head factor. Neither is faked.
--/
+
+  WHAT S5 ADDS (§15, and §2's `assocInv`). The INVERSE ASSOCIATOR: `assocInv`
+  (the mirror reindexing), BOTH inverse laws, its Kraus-grain TP witness and its
+  NATURALITY `assocInv_nat` — proved by conjugating §8's `assoc_nat` with the two
+  inverse laws, so no coherence is assumed — then `assocInvNT`. THE TWO
+  STRUCTURAL ROWS, which is §13's list closed: `denote_contr` (the copy
+  `Model.contrChan` under the fold, then `assocInvNT` to re-nest
+  `(A ⊗ A) ⊗ Γ` into `A ⊗ (A ⊗ Γ)`, then the premise's row) and `denote_weak`
+  (the discard `Model.weakChan` on the head factor, then the premise's row). The
+  piece §13 did not have: a cell-grain copy is a natural transformation only at a
+  CONSTANT clause, and dcare's non-linearity gate is exactly what makes the head's
+  clause constant — `objOf_eq_constFun_of_not_linear`, the unit whose shape is the
+  gate itself. `weak` needs no gate: a partial trace is level-natural at every
+  factor, so its row is stated for every `k`. The naturality of the two MODEL
+  channels is NOT required and not claimed: they are parameters (like
+  `genChan`/`redChan`/`consChan`/`snocChan` in `Companion/Denote.lean` §1), and
+  what is proved here is that each row's composite IS an arrow of
+  `[ℕᵒᵖ, CPM]` at the table's grain. -/
 import Companion.Denote
 
 open CategoryTheory
@@ -186,6 +203,55 @@ namespace Companion
   noncomputable def assocChan (a b c : ℕ) :
       (⟨a * (b * c)⟩ : CPM) ⟶ ⟨a * b * c⟩ :=
     permChan (finCongr (Nat.mul_assoc a b c).symm)
+
+  /-- **THE INVERSE ASSOCIATOR**: `(a ⊗ b) ⊗ c ⟶ a ⊗ (b ⊗ c)`, the inverse of
+  §2's `assocChan` — the same reindexing read along `Nat.mul_assoc` the other way.
+  It is what puts a split context's two parts BACK inside a longer fold
+  (`(A ⊗ A) ⊗ Γ ⟶ A ⊗ (A ⊗ Γ)`, the `contr` row's route, §13's named gap), and
+  its naturality is `assocInv_nat` (§15). -/
+  noncomputable def assocInv (a b c : ℕ) :
+      (⟨a * b * c⟩ : CPM) ⟶ ⟨a * (b * c)⟩ :=
+    permChan (finCongr (Nat.mul_assoc a b c))
+
+  /-- **The associator's inverse law, one way**: `assocChan ≫ assocInv = 𝟙`. -/
+  theorem assocChan_assocInv (a b c : ℕ) :
+      assocChan a b c ≫ assocInv a b c = 𝟙 (⟨a * (b * c)⟩ : CPM) := by
+    show permChan (finCongr (Nat.mul_assoc a b c).symm) ≫
+        permChan (finCongr (Nat.mul_assoc a b c)) = 𝟙 (⟨a * (b * c)⟩ : CPM)
+    rw [permChan_trans]
+    have h : (finCongr (Nat.mul_assoc a b c).symm).trans (finCongr (Nat.mul_assoc a b c))
+        = Equiv.refl (Fin (a * (b * c))) := by
+      refine Equiv.ext (fun x => ?_)
+      apply Fin.ext
+      simp [Equiv.trans_apply]
+    rw [h, permChan_refl]
+
+  /-- **The associator's inverse law, the other way**: `assocInv ≫ assocChan = 𝟙`.
+  Both orders are needed: the first is what lets a composite through `assocChan`
+  be undone, the second what lets `assocInv` be cancelled on the left. -/
+  theorem assocInv_assocChan (a b c : ℕ) :
+      assocInv a b c ≫ assocChan a b c = 𝟙 (⟨a * b * c⟩ : CPM) := by
+    show permChan (finCongr (Nat.mul_assoc a b c)) ≫
+        permChan (finCongr (Nat.mul_assoc a b c).symm) = 𝟙 (⟨a * b * c⟩ : CPM)
+    rw [permChan_trans]
+    have h : (finCongr (Nat.mul_assoc a b c)).trans (finCongr (Nat.mul_assoc a b c).symm)
+        = Equiv.refl (Fin (a * b * c)) := by
+      refine Equiv.ext (fun x => ?_)
+      apply Fin.ext
+      simp [Equiv.trans_apply]
+    rw [h, permChan_refl]
+
+  /-- **The inverse associator is trace-preserving at the lane's Kraus grain**:
+  its presentation is the inverse permutation matrix, and `permMat_tp` is the
+  lane's own witness. NOTE the grain: every arrow of `CPM` is a channel by TYPE
+  (`Channel` is a subtype of `IsChannel`, Companion/CPMCat.lean:56), so this is
+  the reindexing's presentation restated, not new mathematics — it is here so
+  that "the inverse is a channel" is a name a later row can cite, not an
+  assumption. -/
+  theorem assocInv_tp (a b c : ℕ) :
+      IsTP (List.finRange (a * (b * c))) [()]
+        (fun _ => permMat (finCongr (Nat.mul_assoc a b c))) :=
+    permMat_tp _
 
   /-- **The braid**: `a ⊗ b ⟶ b ⊗ a`, as the PRODUCT-GRAIN swap — carry the state
   to `Fin a × Fin b`, transpose the pair, and carry it back. NOT the
@@ -1058,7 +1124,10 @@ namespace Companion
       objOfCtx (Γ ++ Δ) ⟶ objOf .trace :=
     ctxAppendNT Γ Δ ≫ tensorFunctorMap ht hu ≫ M.snocChan
 
-  /-! ## 13. What is still missing, named
+  /-! ## 13. What was still missing, named — and what §15 closed
+
+  NOTE (S5): both bullets below were S2c's status. §15 CLOSES them, and the
+  record is kept because the shape of each gap is the finding.
 
   * `contr` — needs a COPY channel `k ⟶ k ⊗ k` at an arbitrary dimension. The
     lane has it only at `Bool` (`copy_tp`, `copy_not_unital`), so it is a `Model`
@@ -1070,7 +1139,13 @@ namespace Companion
     would be `(objOf k ⊗ 1) ⟶ objOf k`) but a DISCARD — a partial trace on the
     head factor, hence a model-shaped choice the lane states only at `Bool`
     (`Cpm.trace_out_tp`). `weak` therefore needs a `Model` field of its own, not
-    just one more coherence. -/
+    just one more coherence.
+
+  THE PIECE NEITHER BULLET NAMED: a cell-grain copy is not a natural
+  transformation at an arbitrary factor, so `contr` is statable only because the
+  gate makes the head's clause CONSTANT (`objOf_eq_constFun_of_not_linear`,
+  §15). `weak`'s discard needs no such thing — a partial trace is level-natural
+  at every factor — which is why its row carries no gate. -/
   /-! ## 14. The dropped unit, and the `lete` row
 
   `lete`'s body context is `b :: a :: Γ₂`, and when `Γ₂ = []` the composite lands
@@ -1161,5 +1236,154 @@ namespace Companion
       objOfCtx (Γ₁ ++ Γ₂) ⟶ objOf c :=
     ctxAppendNT Γ₁ Γ₂ ≫ tensorFunctorMap ht (𝟙 (objOfCtx Γ₂)) ≫
       leteCoherence a b Γ₂ ≫ hb
+
+  /-! ## 15. The structural rows: `contr` and `weak`
+
+  §13 named two gaps. Both are CLOSED here, and what closes them is a fact about
+  the OBJECT TABLE, not a new coherence:
+
+  * `contr` needs the inverse associator (§2's `assocInv`, whose naturality is
+    below) to reach `A ⊗ (A ⊗ Γ)` from `(A ⊗ A) ⊗ Γ`, plus a copy channel at an
+    arbitrary dimension — `Model.contrChan`, a cell-grain model field.
+  * `weak` needs a DISCARD channel on the head factor — `Model.weakChan`, a
+    model field over factors.
+
+  WHY THE COPY IS STATABLE AT ALL (the piece §13 did not have). A row is a
+  natural transformation, so a cell-grain copy has to be lifted to one, and that
+  lift needs the head's clause to be a CONSTANT functor. dcare's gate is exactly
+  what supplies it: `contr` fires only on `k.isLinear = false`
+  (dcare/lean/Dcare/Typing.lean:98-100), and `objOf_eq_constFun_of_not_linear`
+  proves that every such `k` denotes `constFun (dimOf k)`. So the gate is not
+  bookkeeping — it is the hypothesis that makes contraction a row. `weak`'s
+  discard needs no gate: a partial trace is level-natural at EVERY factor, so
+  `denote_weak` holds for every `k` (strictly stronger than the rule).
+
+  NATURALITY OF THE TWO MODEL CHANNELS IS NOT REQUIRED, and is not claimed: they
+  are model parameters, like `genChan`/`redChan`/`objChan`/`consChan`/`snocChan`
+  in `Companion/Denote.lean` §1. `contrChan` is a CELL (one channel per
+  dimension, no square between dimensions is asked for, and the lift below is a
+  natural transformation only because the head clause is constant);
+  `weakChan` quantifies over factors with no square between DIFFERENT factors
+  (its level-naturality is part of the arrow type every row has). What is proved
+  here is what a row must prove: that the composite is an arrow of
+  `[ℕᵒᵖ, CPM]` at the table's grain. -/
+
+  /-- **The inverse associator's naturality** — the mirror of §8's `assoc_nat`.
+  PROVED, not assumed: it is `assoc_nat` conjugated by the two inverse laws of
+  §2, i.e. the general fact that the inverse of a natural isomorphism between
+  fixed objects is natural. No coherence and no `Model` field is spent. -/
+  theorem assocInv_nat {m M p P q Q : CPM} (A : m ⟶ M) (B : p ⟶ P) (D : q ⟶ Q) :
+      kronArrow (kronArrow A B) D ≫ assocInv M.dim P.dim Q.dim
+        = assocInv m.dim p.dim q.dim ≫ kronArrow A (kronArrow B D) := by
+    have h := assoc_nat A B D
+    have hstep : assocInv m.dim p.dim q.dim ≫ kronArrow A (kronArrow B D) ≫
+        assocChan M.dim P.dim Q.dim = kronArrow (kronArrow A B) D := by
+      rw [h, ← Category.assoc, assocInv_assocChan, Category.id_comp]
+    calc kronArrow (kronArrow A B) D ≫ assocInv M.dim P.dim Q.dim
+        = (assocInv m.dim p.dim q.dim ≫ kronArrow A (kronArrow B D) ≫
+            assocChan M.dim P.dim Q.dim) ≫ assocInv M.dim P.dim Q.dim := by rw [hstep]
+      _ = assocInv m.dim p.dim q.dim ≫ kronArrow A (kronArrow B D) := by
+          simp only [Category.assoc, assocChan_assocInv, Category.comp_id]
+
+  /-- **The inverse associator as a natural transformation** — §15's
+  `assocInv_nat` is its naturality square, exactly as `assocNT` is `assoc_nat`'s.
+  This is the map the `contr` row spends to put a split context's two parts back
+  inside the fold. -/
+  noncomputable def assocInvNT (F G H : ℕᵒᵖ ⥤ CPM) :
+      tensorFunctor (tensorFunctor F G) H ⟶ tensorFunctor F (tensorFunctor G H) where
+    app n := assocInv (F.obj n).dim (G.obj n).dim (H.obj n).dim
+    naturality {X Y} f := assocInv_nat (F.map f) (G.map f) (H.map f)
+
+  /-- **The tensor of two constant clauses is constant** — the one functor
+  equality the copy's lift needs, proved by `Functor.hext`: both sides have the
+  same objects at every level and `kronArrow` of two identity actions IS the
+  identity action (`kronArrow_map_id`). -/
+  theorem tensorFunctor_constFun (a b : ℕ) :
+      tensorFunctor (constFun a) (constFun b) = constFun (a * b) := by
+    refine Functor.hext (fun _ => rfl) (fun _ _ _ => ?_)
+    exact heq_of_eq (kronArrow_map_id (⟨a⟩ : CPM) (⟨b⟩ : CPM))
+
+  /-- **THE NON-LINEARITY GATE IS WHAT MAKES THE COPY A ROW**: every type dcare's
+  `contr` rule may contract denotes a CONSTANT clause. Proved by induction on the
+  former; the three linear formers are the gate's own absurd cases
+  (`content`/`stream`/`trace` are linear, so `hk` is `true = false`), and the
+  composite formers split the gate (`Bool.or_eq_false_iff`). This is a statement
+  about the OBJECT TABLE (`DenoteObj` §13-§14), and it is the only place the gate
+  is consumed. -/
+  theorem objOf_eq_constFun_of_not_linear : (k : Dcare.Ty) → k.isLinear = false →
+      objOf k = constFun (dimOf k)
+    | .content, hk => by simp [Dcare.Ty.isLinear] at hk
+    | .knower, _ => rfl
+    | .knowledge, _ => rfl
+    | .value, _ => rfl
+    | .stream, hk => by simp [Dcare.Ty.isLinear] at hk
+    | .trace, hk => by simp [Dcare.Ty.isLinear] at hk
+    | .later T, hk => by
+        have ih := objOf_eq_constFun_of_not_linear T hk
+        show shiftAsFunctor (objOf T) = constFun (dimOf (.later T))
+        rw [dimOf_later, ih]
+        rfl
+    | .tensor A B, hk => by
+        have hA : A.isLinear = false := (Bool.or_eq_false_iff.mp hk).1
+        have hB : B.isLinear = false := (Bool.or_eq_false_iff.mp hk).2
+        show tensorFunctor (objOf A) (objOf B) = constFun (dimOf (.tensor A B))
+        rw [dimOf_tensor, objOf_eq_constFun_of_not_linear A hA,
+          objOf_eq_constFun_of_not_linear B hB]
+        exact tensorFunctor_constFun (dimOf A) (dimOf B)
+    | .arrow _ _, _ => rfl
+    | .unit, _ => rfl
+
+  /-- **The copy at `objOf k`'s clause**, for a contractible `k`: the model's
+  constant-clause copy carried along `objOf_eq_constFun_of_not_linear`. This is
+  the ONLY place the gate enters the row, and the cast is why the field can be
+  stated between constant clauses instead of at an arbitrary one. -/
+  noncomputable def copyNT (M : Model) (k : Dcare.Ty) (hk : k.isLinear = false) :
+      objOf k ⟶ tensorFunctor (objOf k) (objOf k) :=
+    (objOf_eq_constFun_of_not_linear k hk) ▸ M.contrChan (dimOf k)
+
+  /-- **THE `contr` COHERENCE**: `objOfCtx (k :: Γ) ⟶ objOfCtx (k :: k :: Γ)`,
+  the small context INTO the big one. For `Γ = []` it is the copy itself; for a
+  longer context it copies the head under the rest of the fold
+  (`tensorFunctorMap copy 𝟙`), which lands on `(A ⊗ A) ⊗ Γ`, and §2's
+  `assocInvNT` re-nests it to `A ⊗ (A ⊗ Γ)` — §13's named gap, closed. -/
+  noncomputable def contrCoherence (M : Model) (k : Dcare.Ty) (hk : k.isLinear = false) :
+      (Γ : List Dcare.Ty) → (objOfCtx (k :: Γ) ⟶ objOfCtx (k :: k :: Γ))
+    | [] => copyNT M k hk
+    | U :: rest =>
+        tensorFunctorMap (copyNT M k hk) (𝟙 (objOfCtx (U :: rest))) ≫
+          assocInvNT (objOf k) (objOf k) (objOfCtx (U :: rest))
+
+  /-- **THE `contr` ROW** (dcare/lean/Dcare/Typing.lean:98-100): the premise's
+  row is at `k :: k :: Γ` and the conclusion's at `k :: Γ`, so the row is the
+  coherence into the big context and then the premise's own channel. The term
+  moves with the rule (`t` against `mergeAt 0 t`, Typing.lean:99) and that is
+  invisible here for the table's reason: a row is a channel between the
+  CONTEXTS' clauses, and the term is the derivation's index, not the arrow's. -/
+  noncomputable def denote_contr (M : Model) (k : Dcare.Ty) (Γ : List Dcare.Ty)
+      {τ : Dcare.Ty} (hk : k.isLinear = false)
+      (h : objOfCtx (k :: k :: Γ) ⟶ objOf τ) :
+      objOfCtx (k :: Γ) ⟶ objOf τ :=
+    contrCoherence M k hk Γ ≫ h
+
+  /-- **THE `weak` COHERENCE**: `objOfCtx (k :: Γ) ⟶ objOfCtx Γ`, the discard of
+  the head factor. A longer context discards `objOf k` under the model's channel;
+  the boundary `Γ = []` lands on the unit presheaf, and there the discard is
+  reached through §10's right unitor (`objOf k ⟶ objOf k ⊗ 1`) because
+  `objOfCtx []` is `unitFun`, not `tensorFunctor (objOf k) unitFun`. -/
+  noncomputable def weakCoherence (M : Model) (k : Dcare.Ty) :
+      (Γ : List Dcare.Ty) → (objOfCtx (k :: Γ) ⟶ objOfCtx Γ)
+    | [] => unitorRNT (objOf k) ≫ M.weakChan (objOf k) unitFun
+    | U :: rest => M.weakChan (objOf k) (objOfCtx (U :: rest))
+
+  /-- **THE `weak` ROW** (Typing.lean:107-108): drop the head factor, then the
+  premise's channel. dcare's rule carries `hk : k.isLinear = false` and the row
+  does NOT consume it — a discard is a partial trace, level-natural at every
+  factor, so this row holds for every `k`. That is a strictly stronger statement
+  than the rule, and it is stated rather than hidden: the gate is a constraint on
+  which TERMS are typed, not on which contexts may be discarded. -/
+  noncomputable def denote_weak (M : Model) (k : Dcare.Ty) (Γ : List Dcare.Ty)
+      {τ : Dcare.Ty} (h : objOfCtx Γ ⟶ objOf τ) :
+      objOfCtx (k :: Γ) ⟶ objOf τ :=
+    weakCoherence M k Γ ≫ h
 
 end Companion
