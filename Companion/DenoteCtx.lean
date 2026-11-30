@@ -1,6 +1,6 @@
 /-
-  Companion/DenoteCtx.lean — S2b of the QGDT denotation campaign: WALL A, the
-  CONTEXT side's coherence.
+  Companion/DenoteCtx.lean — S2b + S2c of the QGDT denotation campaign: WALL A,
+  the CONTEXT side's coherence, and its lift to `[ℕᵒᵖ, CPM]`.
 
   THE PROBLEM WALL A NAMES (Companion/Denote.lean §3, measured by S2). The
   calculus's split rules (`pair`, `lete`, `cons`, `snoc`, and the structural
@@ -28,12 +28,24 @@
   the `pair`/`lete`/`cons`/`snoc` rows consume, at the grain where an arrow of
   `CPM` lives; plus §3's `denote_pair_act`, the `pair` row at that grain.
 
-  WHAT THIS FILE DOES NOT SHIP, AND EXACTLY WHY (§4). `ctxAppend` is a family of
-  arrows in `CPM`, not an arrow of `[ℕᵒᵖ, CPM]`. The lift to a natural
-  transformation is ONE identity per coherence — the Kronecker-triple naturality
-  — and it is not proved here; §4 states it, names the two lemmas it needs, and
-  records what would be false if it were assumed. No claim of this file depends
-  on it, and no `Model` field, axiom or hypothesis papers over it.
+  WHAT S2c ADDS (§5-§13) — §4's price, PAID. §5 lemma (a): reindexing commutes
+  with the Kronecker product. §6 lemma (b): the value cast the associator and the
+  unitors use IS the mixed-radix reassociation — the three map forms the
+  identities consume, proved by `Fin.ext` plus one forward reading of
+  `finProdFinEquiv_val` (no division). §7 the Choi bookkeeping (the pointwise
+  tensor at a matrix unit is the product of the two Choi forms; the flattened
+  ring reads it through `finProdFinEquiv`). §8-§9 THE FOUR NATURALITY
+  IDENTITIES: `assoc_nat`, `unitorL_nat`, `unitorR_nat`, `braid_nat` — §4's
+  Kronecker-triple identity and its three siblings, PROVED, not assumed. §10 the
+  natural transformations (`assocNT`, `unitorLNT`, `unitorRNT`, `braidNT`,
+  `tensorFunctorMap`). §11 `ctxAppendNT`: Wall A's lift, natural BY CONSTRUCTION
+  (the same recursion as §3's `ctxAppend`, at the functor-category grain, its
+  naturality squares being §8-§9). §12 the ROWS: `denote_pair`, `denote_cons`,
+  `denote_snoc` (the last two with the two `Model` channels S2b found they need,
+  added to `Companion/Denote.lean`'s `Model`). §13 names what is still missing
+  and why: `lete` needs the dropped-unit map (the inverse of §10's
+  `unitorRNT`), `contr` a copy channel at an arbitrary dimension plus that
+  inverse, `weak` the dropped unit again. None of the three is faked.
 -/
 import Companion.Denote
 
@@ -330,7 +342,13 @@ namespace Companion
       (⟨ctxDim (Γ ++ Δ)⟩ : CPM) ⟶ ⟨dimOf (.tensor a b)⟩ :=
     ctxAppend Γ Δ ≫ kronArrow hl hr
 
-  /-! ## 4. What is NOT here: the lift to `[ℕᵒᵖ, CPM]`, stated precisely
+  /-! ## 4. What S2b recorded as missing: the lift to `[ℕᵒᵖ, CPM]`
+
+  NOTE (S2c): this section is S2b's statement of the open problem, kept as the
+  record of what was priced. §5-§11 below PAY it — the two lemmas (a) and (b) are
+  §5 and §6, the four identities are §8-§9, and `ctxAppendNT` is §11. The
+  paragraph that says the lift "is not proved here" is S2b's status, not this
+  file's.
 
   A row of the term table is an arrow of the functor category `[ℕᵒᵖ, CPM]`
   (`Denote.lean`'s rows are natural transformations). `ctxAppend` above is an
@@ -391,4 +409,673 @@ namespace Companion
   TP and not unital — `copy_not_unital`) and the unitor respectively; the
   unitor is §2's, the copy channel is not built here. -/
 
+  /-! ## 5. Lemma (a): reindexing commutes with the Kronecker product
+
+  §4's claim (a). A level bijection on each factor reindexes a Kronecker product
+  factor by factor: no sum is rearranged, because `kron` is a product of entries
+  and `matConj` moves indices only. This is the half of §4's price that is
+  entrywise arithmetic — it is what lets a Kraus list built out of Kroneckers be
+  carried along a product bijection (`chanApply_matConj`, S0). -/
+
+  /-- **Reindexing commutes with the Kronecker product.** -/
+  theorem matConj_prodCongr_kron {α β γ δ α' β' γ' δ' : Type}
+      (eA : α ≃ α') (eB : γ ≃ γ') (fA : β ≃ β') (fB : δ ≃ δ')
+      (X : Mat α β) (Y : Mat γ δ) :
+      matConj (eA.prodCongr eB) (fA.prodCongr fB) (kron X Y)
+        = kron (matConj eA fA X) (matConj eB fB Y) := by
+    funext p q
+    obtain ⟨p1, p2⟩ := p
+    obtain ⟨q1, q2⟩ := q
+    simp only [matConj, kron, Equiv.prodCongr_symm, Equiv.prodCongr_apply, Prod.map]
+
+  /-- **A matrix unit transports along a bijection** — the step every Choi-form
+  computation of §7 makes on its input. -/
+  theorem matConj_matUnit {α β : Type} [DecidableEq α] [DecidableEq β]
+      (e : α ≃ β) (a a' : α) :
+      matConj e e (matUnit a a') = matUnit (e a) (e a') := by
+    funext x y
+    show (if e.symm x = a ∧ e.symm y = a' then C.one else C.zero)
+      = (if x = e a ∧ y = e a' then C.one else C.zero)
+    by_cases hx : x = e a <;> by_cases hy : y = e a'
+    · rw [hx, hy, Equiv.symm_apply_apply, Equiv.symm_apply_apply]; simp
+    · have hx' : e.symm x = a := by rw [hx, Equiv.symm_apply_apply]
+      have hy' : e.symm y ≠ a' := fun h => hy (by rw [← h, Equiv.apply_symm_apply])
+      simp [hx, hy, hy']
+    · have hx' : e.symm x ≠ a := fun h => hx (by rw [← h, Equiv.apply_symm_apply])
+      have hy' : e.symm y = a' := by rw [hy, Equiv.symm_apply_apply]
+      simp [hx, hy, hx']
+    · have hx' : e.symm x ≠ a := fun h => hx (by rw [← h, Equiv.apply_symm_apply])
+      have hy' : e.symm y ≠ a' := fun h => hy (by rw [← h, Equiv.apply_symm_apply])
+      simp [hx, hy, hx', hy']
+
+  /-! ## 6. Lemma (b): the value cast IS the mixed-radix reassociation
+
+  §4's claim (b), in the form the naturality identities of §7 consume. The
+  associator's channel is the VALUE-PRESERVING cast `finCongr (Nat.mul_assoc a b
+  c).symm`; the tensor's own index bookkeeping walks into the two mixed-radix
+  decompositions of `Fin ((a*b)*c)` and `Fin (a*(b*c))`, whose digits agree only
+  because the two radices commute (`(b*c)*i` against `c*(b*i)`).
+
+  Each lemma below is `Fin.ext` plus ONE reading of `finProdFinEquiv`'s forward
+  value formula (`finProdFinEquiv_val`, DenoteObj §6) — no division: the claim is
+  stated as a PAIR equality along the reverse map, so the proof only has to
+  evaluate the forward map at the digits the other bracketing names. -/
+
+  /-- **Lemma (b) for the associator**: for an index of the right-nested cell, the
+  mixed-radix decomposition it has and the one `(a*b)*c`'s bracketing gives its
+  value-cast agree digit by digit. This is §4's (b), stated in the map form the
+  naturality identity of §7 rewrites with. -/
+  theorem assoc_symm_eq {a b c : ℕ} (W : Fin (a * (b * c))) :
+      (finProdFinEquiv (m := a) (n := b * c)).symm W
+        = (((finProdFinEquiv (m := a) (n := b)).symm
+              ((finProdFinEquiv (m := a * b) (n := c)).symm
+                (finCongr (Nat.mul_assoc a b c).symm W)).1).1,
+            finProdFinEquiv (m := b) (n := c)
+              (((finProdFinEquiv (m := a) (n := b)).symm
+                ((finProdFinEquiv (m := a * b) (n := c)).symm
+                  (finCongr (Nat.mul_assoc a b c).symm W)).1).2,
+               ((finProdFinEquiv (m := a * b) (n := c)).symm
+                (finCongr (Nat.mul_assoc a b c).symm W)).2)) := by
+    set p := (finProdFinEquiv (m := a * b) (n := c)).symm
+      (finCongr (Nat.mul_assoc a b c).symm W) with hp
+    set q := (finProdFinEquiv (m := a) (n := b)).symm p.1 with hq
+    have hpv : (finCongr (Nat.mul_assoc a b c).symm W : Fin (a * b * c))
+        = finProdFinEquiv (m := a * b) (n := c) (p.1, p.2) :=
+      (Equiv.apply_symm_apply _ _).symm
+    have hqv : p.1 = finProdFinEquiv (m := a) (n := b) (q.1, q.2) :=
+      (Equiv.apply_symm_apply _ p.1).symm
+    have hW : (W : ℕ) = (p.2.val + c * q.2.val) + (b * c) * q.1.val := by
+      have hcast : ((finCongr (Nat.mul_assoc a b c).symm W : Fin (a * b * c)) : ℕ) = (W : ℕ) := by
+        rw [finCongr_apply]
+        exact Fin.val_cast _ _
+      rw [← hcast, hpv, finProdFinEquiv_val, hqv, finProdFinEquiv_val, Nat.mul_add,
+        Nat.mul_left_comm c b]
+      ac_rfl
+    refine (Equiv.symm_apply_eq (finProdFinEquiv (m := a) (n := b * c))).mpr ?_
+    apply Fin.ext
+    rw [finProdFinEquiv_val, finProdFinEquiv_val]
+    exact hW
+
+  /-- **Lemma (b) for the left unitor**: `Fin (1*a)` decomposes into
+  `Fin 1 × Fin a` with the digit `0` in front, and the value cast is that map. -/
+  theorem unitorL_symm_eq {a : ℕ} (W : Fin (1 * a)) :
+      (finProdFinEquiv (m := 1) (n := a)).symm W
+        = ((0 : Fin 1), finCongr (Nat.one_mul a) W) := by
+    refine (Equiv.symm_apply_eq _).mpr ?_
+    apply Fin.ext
+    have hcast : ((finCongr (Nat.one_mul a) W : Fin a) : ℕ) = (W : ℕ) := by
+      rw [finCongr_apply]
+      exact Fin.val_cast _ _
+    rw [finProdFinEquiv_val, hcast]
+    show ((W : ℕ)) + a * ((0 : Fin 1) : ℕ) = (W : ℕ)
+    rw [Fin.val_zero, Nat.mul_zero, Nat.add_zero]
+
+  /-- **Lemma (b) for the right unitor**: `Fin (a*1)` decomposes into
+  `Fin a × Fin 1` with the digit `0` at the end — the `Δ = []` boundary. -/
+  theorem unitorR_symm_eq {a : ℕ} (W : Fin (a * 1)) :
+      (finProdFinEquiv (m := a) (n := 1)).symm W
+        = (finCongr (Nat.mul_one a) W, (0 : Fin 1)) := by
+    refine (Equiv.symm_apply_eq _).mpr ?_
+    apply Fin.ext
+    have hcast : ((finCongr (Nat.mul_one a) W : Fin a) : ℕ) = (W : ℕ) := by
+      rw [finCongr_apply]
+      exact Fin.val_cast _ _
+    rw [finProdFinEquiv_val, hcast, Fin.val_zero, Nat.zero_add, Nat.one_mul]
+
+  /-! ## 7. The Choi form of the Kronecker arrow
+
+  §2's coherences act on the tensor's cells, and §7's naturality identities are
+  computed at MATRIX UNITS: an arrow's four-index Choi form is its action at the
+  units (`choi_eq_action`, DenoteObj §9), so two composites agree as soon as
+  their Choi forms do, and by `action_apply` they then agree on every state.
+
+  The two lemmas here are the Choi bookkeeping: the pointwise tensor's Choi form
+  at a matrix unit is the PRODUCT of the two factors' (`choi_prodAct`, from
+  S1c's `choi_kron` and the projection collapse `sum_pair_ite`), and the
+  flattened ring the tensor has to live on reads it through `finProdFinEquiv`
+  (`choi_kronArrow`). -/
+
+  /-- The product enumeration of two nodup, complete enumerations is nodup. -/
+  theorem kronElems_nodup {α γ : Type} [DecidableEq α] (as : List α) (bs : List γ)
+      (ha : as.Nodup) (hb : bs.Nodup) : (kronElems as bs).Nodup := by
+    induction as with
+    | nil => simp [kronElems]
+    | cons a as ih =>
+        rw [kronElems, List.flatMap_cons]
+        have h1 : (bs.map (fun c => (a, c))).Nodup :=
+          hb.map (fun c c' h => (Prod.mk.injEq _ _ _ _ ▸ h).2)
+        have h2 : (kronElems as bs).Nodup := ih (List.nodup_cons.mp ha).2
+        rw [List.nodup_append]
+        refine ⟨h1, h2, ?_⟩
+        intro p hp q hq heq
+        obtain ⟨c, _hc, rfl⟩ := List.mem_map.mp hp
+        obtain ⟨a', ha', hq'⟩ := List.mem_flatMap.mp hq
+        obtain ⟨c', _hc', rfl⟩ := List.mem_map.mp hq'
+        exact (List.nodup_cons.mp ha).1 ((Prod.mk.injEq _ _ _ _ ▸ heq).1 ▸ ha')
+
+  /-- The product enumeration is complete whenever both factors are. -/
+  theorem kronElems_complete {α γ : Type} (as : List α) (bs : List γ)
+      (ha : ∀ a, a ∈ as) (hb : ∀ c, c ∈ bs) : ∀ p : α × γ, p ∈ kronElems as bs := by
+    intro p
+    obtain ⟨a, c⟩ := p
+    exact List.mem_flatMap.mpr ⟨a, ha a, List.mem_map.mpr ⟨c, hb c, rfl⟩⟩
+
+  /-- **The pointwise tensor at a matrix unit is the product of the two Choi
+  forms** — the entry formula every §8 identity is read off. -/
+  theorem choi_prodAct {m M p P : CPM} (f : m ⟶ M) (g : p ⟶ P)
+      (P0 P0' : Fin m.dim × Fin p.dim) (b b' : Fin M.dim) (d d' : Fin P.dim) :
+      prodAct f g (matUnit P0 P0') (b, d) (b', d')
+        = C.mul (choi (chanList f) (chanOps f) b b' P0.1 P0'.1)
+                (choi (chanList g) (chanOps g) d d' P0.2 P0'.2) := by
+    rw [prodAct, chanApply_apply]
+    trans sumL ((kronElems (List.finRange m.dim) (List.finRange p.dim)).map (fun Q =>
+      sumL ((kronElems (List.finRange m.dim) (List.finRange p.dim)).map (fun Q' =>
+        C.mul (if Q = P0 ∧ Q' = P0' then C.one else C.zero)
+          (C.mul (choi (chanList f) (chanOps f) b b' Q.1 Q'.1)
+                 (choi (chanList g) (chanOps g) d d' Q.2 Q'.2))))))
+    · refine sumL_map_congr (fun Q _ => sumL_map_congr (fun Q' _ => ?_))
+      rw [choi_kron]
+      exact C.mul_comm _ _
+    · exact sum_pair_ite (kronElems (List.finRange m.dim) (List.finRange p.dim))
+        (kronElems_nodup _ _ (List.nodup_finRange _) (List.nodup_finRange _))
+        (kronElems_complete _ _ (fun a => List.mem_finRange a) (fun c => List.mem_finRange c))
+        P0 P0' (fun Q Q' => C.mul (choi (chanList f) (chanOps f) b b' Q.1 Q'.1)
+          (choi (chanList g) (chanOps g) d d' Q.2 Q'.2))
+
+  /-- **The flattened Kronecker arrow's Choi form**, read through
+  `finProdFinEquiv` on both sides: the tensor of two channels is the product of
+  their Choi forms at the pair decompositions. -/
+  theorem choi_kronArrow {m M p P : CPM} (f : m ⟶ M) (g : p ⟶ P)
+      (Z Z' : Fin (M.dim * P.dim)) (Y Y' : Fin (m.dim * p.dim)) :
+      choi (chanList (kronArrow f g)) (chanOps (kronArrow f g)) Z Z' Y Y'
+        = C.mul (choi (chanList f) (chanOps f)
+            ((finProdFinEquiv (m := M.dim) (n := P.dim)).symm Z).1
+            ((finProdFinEquiv (m := M.dim) (n := P.dim)).symm Z').1
+            ((finProdFinEquiv (m := m.dim) (n := p.dim)).symm Y).1
+            ((finProdFinEquiv (m := m.dim) (n := p.dim)).symm Y').1)
+          (choi (chanList g) (chanOps g)
+            ((finProdFinEquiv (m := M.dim) (n := P.dim)).symm Z).2
+            ((finProdFinEquiv (m := M.dim) (n := P.dim)).symm Z').2
+            ((finProdFinEquiv (m := m.dim) (n := p.dim)).symm Y).2
+            ((finProdFinEquiv (m := m.dim) (n := p.dim)).symm Y').2) := by
+    calc choi (chanList (kronArrow f g)) (chanOps (kronArrow f g)) Z Z' Y Y'
+        = (kronArrow f g).val (matUnit Y Y') Z Z' := choi_eq_action (kronArrow f g) Z Z' Y Y'
+      _ = matConj (finProdFinEquiv (m := M.dim) (n := P.dim))
+            (finProdFinEquiv (m := M.dim) (n := P.dim))
+            (prodAct f g (matConj (finProdFinEquiv (m := m.dim) (n := p.dim)).symm
+              (finProdFinEquiv (m := m.dim) (n := p.dim)).symm (matUnit Y Y'))) Z Z' := by
+            rw [kronArrow_prodAct]
+      _ = prodAct f g (matConj (finProdFinEquiv (m := m.dim) (n := p.dim)).symm
+              (finProdFinEquiv (m := m.dim) (n := p.dim)).symm (matUnit Y Y'))
+            ((finProdFinEquiv (m := M.dim) (n := P.dim)).symm Z)
+            ((finProdFinEquiv (m := M.dim) (n := P.dim)).symm Z') := rfl
+      _ = prodAct f g (matUnit ((finProdFinEquiv (m := m.dim) (n := p.dim)).symm Y)
+              ((finProdFinEquiv (m := m.dim) (n := p.dim)).symm Y'))
+            ((finProdFinEquiv (m := M.dim) (n := P.dim)).symm Z)
+            ((finProdFinEquiv (m := M.dim) (n := P.dim)).symm Z') := by
+            have hmu : matConj (finProdFinEquiv (m := m.dim) (n := p.dim)).symm
+                (finProdFinEquiv (m := m.dim) (n := p.dim)).symm (matUnit Y Y')
+                = matUnit ((finProdFinEquiv (m := m.dim) (n := p.dim)).symm Y)
+                    ((finProdFinEquiv (m := m.dim) (n := p.dim)).symm Y') :=
+              matConj_matUnit _ _ _
+            rw [hmu]
+      _ = C.mul (choi (chanList f) (chanOps f)
+            ((finProdFinEquiv (m := M.dim) (n := P.dim)).symm Z).1
+            ((finProdFinEquiv (m := M.dim) (n := P.dim)).symm Z').1
+            ((finProdFinEquiv (m := m.dim) (n := p.dim)).symm Y).1
+            ((finProdFinEquiv (m := m.dim) (n := p.dim)).symm Y').1)
+          (choi (chanList g) (chanOps g)
+            ((finProdFinEquiv (m := M.dim) (n := P.dim)).symm Z).2
+            ((finProdFinEquiv (m := M.dim) (n := P.dim)).symm Z').2
+            ((finProdFinEquiv (m := m.dim) (n := p.dim)).symm Y).2
+            ((finProdFinEquiv (m := m.dim) (n := p.dim)).symm Y').2) := by
+            exact choi_prodAct f g _ _ _ _ _ _
+
+  /-! ## 8. The naturality identities of §4
+
+  §4's three identities, at the action grain, each proved by comparing the two
+  composites' Choi forms at matrix units (§7) and reading the index agreement off
+  §6. `assoc_nat` is §4's general form for the ASSOCIATOR —
+
+      kronArrow A (kronArrow B D) ≫ assocChan M P Q
+        = assocChan m p q ≫ kronArrow (kronArrow A B) D
+
+  and `braid_nat` / `unitorL_nat` / `unitorR_nat` are the braid's and the two
+  unitors' statements. These are the naturality squares of §9's natural
+  transformations, and `ctxAppendNT` is then natural BY CONSTRUCTION. -/
+
+  /-- The permutation channel's Choi form — a projection onto the transported
+  index, which is what makes every reindexing a "delta" in §8's computations. -/
+  theorem choi_permChan {m n : ℕ} (e : Fin m ≃ Fin n) (Z Z' : Fin n) (X X' : Fin m) :
+      choi (chanList (permChan e)) (chanOps (permChan e)) Z Z' X X'
+        = if e X = Z ∧ e X' = Z' then C.one else C.zero := by
+    rw [choi_eq_action]
+    show matConj e e (matUnit X X') Z Z' = _
+    rw [matConj_matUnit]
+    show (if Z = e X ∧ Z' = e X' then C.one else C.zero) = _
+    by_cases h : Z = e X ∧ Z' = e X'
+    · rw [ite_eq_left h, ite_eq_left ⟨h.1.symm, h.2.symm⟩]
+    · rw [ite_eq_right h, ite_eq_right (fun hh => h ⟨hh.1.symm, hh.2.symm⟩)]
+
+  /-- The double value cast collapses — the step that reads §6's lemma (b) at the
+  index the associator's channel produces. -/
+  theorem finCongr_trans_symm {a b c : ℕ} (Z : Fin (a * b * c)) :
+      finCongr (Nat.mul_assoc a b c).symm (finCongr (Nat.mul_assoc a b c) Z) = Z := by
+    apply Fin.ext
+    rw [finCongr_apply, finCongr_apply, Fin.val_cast, Fin.val_cast]
+
+  /-- **Lemma (b) at the associator's channel**: the index the composite sees on
+  its target, decomposed the `(a*b)*c` way, splits into the triple the mixed
+  radices give. -/
+  theorem assoc_cast_eq {a b c : ℕ} (Z : Fin (a * b * c)) :
+      (finProdFinEquiv (m := a) (n := b * c)).symm (finCongr (Nat.mul_assoc a b c) Z)
+        = (((finProdFinEquiv (m := a) (n := b)).symm
+              ((finProdFinEquiv (m := a * b) (n := c)).symm Z).1).1,
+            finProdFinEquiv (m := b) (n := c)
+              (((finProdFinEquiv (m := a) (n := b)).symm
+                ((finProdFinEquiv (m := a * b) (n := c)).symm Z).1).2,
+               ((finProdFinEquiv (m := a * b) (n := c)).symm Z).2)) := by
+    rw [assoc_symm_eq, finCongr_trans_symm]
+
+  /-- The first component of the target split. -/
+  theorem assoc_split_fst {a b c : ℕ} (Z : Fin (a * b * c)) :
+      ((finProdFinEquiv (m := a) (n := b * c)).symm
+          (finCongr (Nat.mul_assoc a b c) Z)).1
+        = ((finProdFinEquiv (m := a) (n := b)).symm
+            ((finProdFinEquiv (m := a * b) (n := c)).symm Z).1).1 := by
+    rw [assoc_cast_eq]
+
+  /-- The second-level first component of the target split. -/
+  theorem assoc_split_snd_fst {a b c : ℕ} (Z : Fin (a * b * c)) :
+      ((finProdFinEquiv (m := b) (n := c)).symm
+          ((finProdFinEquiv (m := a) (n := b * c)).symm
+            (finCongr (Nat.mul_assoc a b c) Z)).2).1
+        = ((finProdFinEquiv (m := a) (n := b)).symm
+            ((finProdFinEquiv (m := a * b) (n := c)).symm Z).1).2 := by
+    rw [assoc_cast_eq, Equiv.symm_apply_apply]
+
+  /-- The second-level second component of the target split. -/
+  theorem assoc_split_snd_snd {a b c : ℕ} (Z : Fin (a * b * c)) :
+      ((finProdFinEquiv (m := b) (n := c)).symm
+          ((finProdFinEquiv (m := a) (n := b * c)).symm
+            (finCongr (Nat.mul_assoc a b c) Z)).2).2
+        = ((finProdFinEquiv (m := a * b) (n := c)).symm Z).2 := by
+    rw [assoc_cast_eq, Equiv.symm_apply_apply]
+
+  /-- A reindexing channel's action, read out at an index pair. -/
+  theorem permChan_val_apply {m n : ℕ} (e : Fin m ≃ Fin n) (X : Mat (Fin m) (Fin m))
+      (Z Z' : Fin n) : (permChan e).val X Z Z' = X (e.symm Z) (e.symm Z') := rfl
+
+  /-- **§4's associator identity**: the tensor of a channel with a tensor of two
+  channels commutes with the associator — `(A ⊗ (B ⊗ D)) ≫ α = α ≫ ((A ⊗ B) ⊗ D)`.
+
+  Proved by comparing the two composites' Choi forms at matrix units (§7): both
+  are the same product of the three arrows' Choi entries, and the only content is
+  that the two mixed-radix decompositions of the target index agree (§6's lemma
+  (b) at `assoc_split_*`) and likewise on the source. -/
+  theorem assoc_nat {m M p P q Q : CPM} (A : m ⟶ M) (B : p ⟶ P) (D : q ⟶ Q) :
+      kronArrow A (kronArrow B D) ≫ assocChan M.dim P.dim Q.dim
+        = assocChan m.dim p.dim q.dim ≫ kronArrow (kronArrow A B) D := by
+    have hesM : (finCongr (Nat.mul_assoc M.dim P.dim Q.dim).symm).symm
+        = finCongr (Nat.mul_assoc M.dim P.dim Q.dim) := by
+      rw [finCongr_symm]
+    have hasM : ∀ (Y Y' : Fin (m.dim * (p.dim * q.dim))),
+        (assocChan m.dim p.dim q.dim).val (matUnit Y Y')
+          = matUnit ((finCongr (Nat.mul_assoc m.dim p.dim q.dim).symm) Y)
+              ((finCongr (Nat.mul_assoc m.dim p.dim q.dim).symm) Y') := by
+      intro Y Y'
+      simp only [assocChan, permChan]
+      exact matConj_matUnit _ _ _
+    have hchoi : ∀ (Z Z' : Fin (M.dim * P.dim * Q.dim))
+        (Y Y' : Fin (m.dim * (p.dim * q.dim))),
+        choi (chanList (kronArrow A (kronArrow B D) ≫ assocChan M.dim P.dim Q.dim))
+          (chanOps (kronArrow A (kronArrow B D) ≫ assocChan M.dim P.dim Q.dim)) Z Z' Y Y'
+        = choi (chanList (assocChan m.dim p.dim q.dim ≫ kronArrow (kronArrow A B) D))
+          (chanOps (assocChan m.dim p.dim q.dim ≫ kronArrow (kronArrow A B) D)) Z Z' Y Y' := by
+      intro Z Z' Y Y'
+      conv_lhs =>
+        rw [choi_eq_action, channel_comp_apply]
+        simp only [assocChan, permChan, matConj]
+        rw [hesM]
+        rw [← choi_eq_action (kronArrow A (kronArrow B D))
+          (finCongr (Nat.mul_assoc M.dim P.dim Q.dim) Z)
+          (finCongr (Nat.mul_assoc M.dim P.dim Q.dim) Z') Y Y']
+        rw [choi_kronArrow (f := A) (g := kronArrow B D)]
+        rw [choi_kronArrow (f := B) (g := D)]
+        rw [assoc_split_fst (Z := Z), assoc_split_snd_fst (Z := Z),
+          assoc_split_snd_snd (Z := Z), assoc_split_fst (Z := Z'),
+          assoc_split_snd_fst (Z := Z'), assoc_split_snd_snd (Z := Z')]
+        rw [assoc_symm_eq (W := Y), assoc_symm_eq (W := Y')]
+        simp only [Prod.fst, Prod.snd, Equiv.symm_apply_apply]
+      conv_rhs =>
+        rw [choi_eq_action, channel_comp_apply]
+        rw [hasM Y Y']
+        rw [← choi_eq_action (kronArrow (kronArrow A B) D) Z Z'
+          (finCongr (Nat.mul_assoc m.dim p.dim q.dim).symm Y)
+          (finCongr (Nat.mul_assoc m.dim p.dim q.dim).symm Y')]
+        rw [choi_kronArrow (f := kronArrow A B) (g := D)]
+        rw [choi_kronArrow (f := A) (g := B)]
+      exact (C.mul_assoc _ _ _).symm
+    refine Subtype.ext (funext fun ρ => funext fun Z => funext fun Z' => ?_)
+    rw [action_apply (kronArrow A (kronArrow B D) ≫ assocChan M.dim P.dim Q.dim) ρ Z Z',
+      action_apply (assocChan m.dim p.dim q.dim ≫ kronArrow (kronArrow A B) D) ρ Z Z']
+    refine sumL_map_congr (fun a _ => sumL_map_congr (fun a' _ => ?_))
+    rw [hchoi Z Z' a a']
+
+  /-! ## 9. The unitors' and the braid's naturality, and the braid's split -/
+
+  /-- The identity arrow's Choi form — the unit factors' entry in §9. -/
+  theorem choi_id (n : CPM) (b b' a a' : Fin n.dim) :
+      choi (chanList (𝟙 n)) (chanOps (𝟙 n)) b b' a a' = matUnit a a' b b' := by
+    rw [choi_eq_action]
+    rfl
+
+  /-- Every matrix unit of `Fin 1` is the scalar one — so a dimension-one factor
+  contributes a factor `C.one` to every Choi product. -/
+  theorem matUnit_fin_one (a a' b b' : Fin 1) : matUnit a a' b b' = C.one := by
+    rw [show b = a from Subsingleton.elim b a, show b' = a' from Subsingleton.elim b' a']
+    simp [matUnit]
+
+  /-- The braid reads its argument through the product enumeration and the swap:
+  the two components are exchanged. -/
+  theorem braid_symm_split {a b : ℕ} (W : Fin (a * b)) :
+      (finProdFinEquiv (m := b) (n := a)).symm (braidEquiv a b W)
+        = (((finProdFinEquiv (m := a) (n := b)).symm W).2,
+           ((finProdFinEquiv (m := a) (n := b)).symm W).1) := by
+    have h : braidEquiv a b W = finProdFinEquiv (m := b) (n := a)
+        ((Equiv.prodComm (α := Fin a) (β := Fin b))
+          ((finProdFinEquiv (m := a) (n := b)).symm W)) := rfl
+    rw [h, Equiv.symm_apply_apply]
+    rfl
+
+  /-- The braid's inverse reads its argument the other way round. -/
+  theorem braid_symm_split_inv {a b : ℕ} (Z : Fin (b * a)) :
+      (finProdFinEquiv (m := a) (n := b)).symm ((braidEquiv a b).symm Z)
+        = (((finProdFinEquiv (m := b) (n := a)).symm Z).2,
+           ((finProdFinEquiv (m := b) (n := a)).symm Z).1) := by
+    have h := braid_symm_split (a := a) (b := b) ((braidEquiv a b).symm Z)
+    simp only [Equiv.apply_symm_apply] at h
+    rw [h]
+
+  /-- **§4's left-unitor identity**: `A ≫ λ = λ ≫ (1 ⊗ A)`. The dimension-one
+  factor contributes `C.one`, and the target index transports by §6's unitor
+  lemma. -/
+  theorem unitorL_nat {m M : CPM} (A : m ⟶ M) :
+      A ≫ unitorL M.dim = unitorL m.dim ≫ kronArrow (𝟙 (⟨1⟩ : CPM)) A := by
+    have hesM : (finCongr (Nat.one_mul M.dim).symm).symm = finCongr (Nat.one_mul M.dim) := by
+      rw [finCongr_symm]
+    have hasM : ∀ (Y Y' : Fin m.dim), (unitorL m.dim).val (matUnit Y Y')
+        = matUnit (finCongr (Nat.one_mul m.dim).symm Y)
+            (finCongr (Nat.one_mul m.dim).symm Y') := by
+      intro Y Y'
+      simp only [unitorL, permChan]
+      exact matConj_matUnit _ _ _
+    have hYZ : ∀ (Z : Fin (1 * M.dim)),
+        ((finProdFinEquiv (m := 1) (n := M.dim)).symm Z).2
+          = finCongr (Nat.one_mul M.dim) Z := by
+      intro Z
+      rw [unitorL_symm_eq]
+    have hY : ∀ (Y : Fin m.dim),
+        ((finProdFinEquiv (m := 1) (n := m.dim)).symm
+          (finCongr (Nat.one_mul m.dim).symm Y)).2 = Y := by
+      intro Y
+      rw [unitorL_symm_eq]
+      apply Fin.ext
+      rw [finCongr_apply, finCongr_apply, Fin.val_cast, Fin.val_cast]
+    have hchoi : ∀ (Z Z' : Fin (1 * M.dim)) (Y Y' : Fin m.dim),
+        choi (chanList (A ≫ unitorL M.dim)) (chanOps (A ≫ unitorL M.dim)) Z Z' Y Y'
+        = choi (chanList (unitorL m.dim ≫ kronArrow (𝟙 (⟨1⟩ : CPM)) A))
+            (chanOps (unitorL m.dim ≫ kronArrow (𝟙 (⟨1⟩ : CPM)) A)) Z Z' Y Y' := by
+      intro Z Z' Y Y'
+      conv_lhs =>
+        rw [choi_eq_action, channel_comp_apply]
+        simp only [unitorL, permChan, matConj]
+        rw [hesM]
+        rw [← choi_eq_action A (finCongr (Nat.one_mul M.dim) Z)
+          (finCongr (Nat.one_mul M.dim) Z') Y Y']
+      conv_rhs =>
+        rw [choi_eq_action, channel_comp_apply]
+        rw [hasM Y Y']
+        rw [← choi_eq_action (kronArrow (𝟙 (⟨1⟩ : CPM)) A) Z Z'
+          (finCongr (Nat.one_mul m.dim).symm Y) (finCongr (Nat.one_mul m.dim).symm Y')]
+        rw [choi_kronArrow (f := 𝟙 (⟨1⟩ : CPM)) (g := A)]
+        rw [choi_id]
+        rw [matUnit_fin_one, C.one_mul]
+        rw [hYZ Z, hYZ Z', hY Y, hY Y']
+    refine Subtype.ext (funext fun ρ => funext fun Z => funext fun Z' => ?_)
+    rw [action_apply (A ≫ unitorL M.dim) ρ Z Z',
+      action_apply (unitorL m.dim ≫ kronArrow (𝟙 (⟨1⟩ : CPM)) A) ρ Z Z']
+    refine sumL_map_congr (fun a _ => sumL_map_congr (fun a' _ => ?_))
+    rw [hchoi Z Z' a a']
+
+  /-- **§4's right-unitor identity**: `A ≫ ρ = ρ ≫ (A ⊗ 1)` — the `Δ = []`
+  boundary the fold's last-former-bare creates. -/
+  theorem unitorR_nat {m M : CPM} (A : m ⟶ M) :
+      A ≫ unitorR M.dim = unitorR m.dim ≫ kronArrow A (𝟙 (⟨1⟩ : CPM)) := by
+    have hesM : (finCongr (Nat.mul_one M.dim).symm).symm = finCongr (Nat.mul_one M.dim) := by
+      rw [finCongr_symm]
+    have hasM : ∀ (Y Y' : Fin m.dim), (unitorR m.dim).val (matUnit Y Y')
+        = matUnit (finCongr (Nat.mul_one m.dim).symm Y)
+            (finCongr (Nat.mul_one m.dim).symm Y') := by
+      intro Y Y'
+      simp only [unitorR, permChan]
+      exact matConj_matUnit _ _ _
+    have hZW : ∀ (Z : Fin (M.dim * 1)),
+        ((finProdFinEquiv (m := M.dim) (n := 1)).symm Z).1
+          = finCongr (Nat.mul_one M.dim) Z := by
+      intro Z
+      rw [unitorR_symm_eq]
+    have hY : ∀ (Y : Fin m.dim),
+        ((finProdFinEquiv (m := m.dim) (n := 1)).symm
+          (finCongr (Nat.mul_one m.dim).symm Y)).1 = Y := by
+      intro Y
+      rw [unitorR_symm_eq]
+      apply Fin.ext
+      rw [finCongr_apply, finCongr_apply, Fin.val_cast, Fin.val_cast]
+    have hchoi : ∀ (Z Z' : Fin (M.dim * 1)) (Y Y' : Fin m.dim),
+        choi (chanList (A ≫ unitorR M.dim)) (chanOps (A ≫ unitorR M.dim)) Z Z' Y Y'
+        = choi (chanList (unitorR m.dim ≫ kronArrow A (𝟙 (⟨1⟩ : CPM))))
+            (chanOps (unitorR m.dim ≫ kronArrow A (𝟙 (⟨1⟩ : CPM)))) Z Z' Y Y' := by
+      intro Z Z' Y Y'
+      conv_lhs =>
+        rw [choi_eq_action, channel_comp_apply]
+        simp only [unitorR, permChan, matConj]
+        rw [hesM]
+        rw [← choi_eq_action A (finCongr (Nat.mul_one M.dim) Z)
+          (finCongr (Nat.mul_one M.dim) Z') Y Y']
+      conv_rhs =>
+        rw [choi_eq_action, channel_comp_apply]
+        rw [hasM Y Y']
+        rw [← choi_eq_action (kronArrow A (𝟙 (⟨1⟩ : CPM))) Z Z'
+          (finCongr (Nat.mul_one m.dim).symm Y) (finCongr (Nat.mul_one m.dim).symm Y')]
+        rw [choi_kronArrow (f := A) (g := 𝟙 (⟨1⟩ : CPM))]
+        rw [choi_id]
+        rw [matUnit_fin_one, C.mul_one]
+        rw [hZW Z, hZW Z', hY Y, hY Y']
+    refine Subtype.ext (funext fun ρ => funext fun Z => funext fun Z' => ?_)
+    rw [action_apply (A ≫ unitorR M.dim) ρ Z Z',
+      action_apply (unitorR m.dim ≫ kronArrow A (𝟙 (⟨1⟩ : CPM))) ρ Z Z']
+    refine sumL_map_congr (fun a _ => sumL_map_congr (fun a' _ => ?_))
+    rw [hchoi Z Z' a a']
+
+  /-- **§4's braid identity**: `(A ⊗ B) ≫ β = β ≫ (B ⊗ A)`. No mixed-radix
+  lemma is needed here — the braid IS the radix swap (§2's finding), so its split
+  is `prodComm` at the pair grain (`braid_symm_split`/`braid_symm_split_inv`) and
+  the two sides differ only by `C.mul_comm`. -/
+  theorem braid_nat {m M p P : CPM} (A : m ⟶ M) (B : p ⟶ P) :
+      kronArrow A B ≫ braidChan M.dim P.dim
+        = braidChan m.dim p.dim ≫ kronArrow B A := by
+    have hbc : ∀ (Y Y' : Fin (m.dim * p.dim)),
+        (braidChan m.dim p.dim).val (matUnit Y Y')
+          = matUnit (braidEquiv m.dim p.dim Y) (braidEquiv m.dim p.dim Y') := by
+      intro Y Y'
+      simp only [braidChan, permChan]
+      exact matConj_matUnit _ _ _
+    have hchoi : ∀ (Z Z' : Fin (P.dim * M.dim)) (Y Y' : Fin (m.dim * p.dim)),
+        choi (chanList (kronArrow A B ≫ braidChan M.dim P.dim))
+          (chanOps (kronArrow A B ≫ braidChan M.dim P.dim)) Z Z' Y Y'
+        = choi (chanList (braidChan m.dim p.dim ≫ kronArrow B A))
+            (chanOps (braidChan m.dim p.dim ≫ kronArrow B A)) Z Z' Y Y' := by
+      intro Z Z' Y Y'
+      conv_lhs =>
+        rw [choi_eq_action, channel_comp_apply]
+        simp only [braidChan, permChan, matConj]
+        rw [← choi_eq_action (kronArrow A B) ((braidEquiv M.dim P.dim).symm Z)
+          ((braidEquiv M.dim P.dim).symm Z') Y Y']
+        rw [choi_kronArrow (f := A) (g := B)]
+        rw [braid_symm_split_inv (Z := Z), braid_symm_split_inv (Z := Z')]
+        simp only [Prod.fst, Prod.snd]
+      conv_rhs =>
+        rw [choi_eq_action, channel_comp_apply]
+        rw [hbc Y Y']
+        rw [← choi_eq_action (kronArrow B A) Z Z'
+          (braidEquiv m.dim p.dim Y) (braidEquiv m.dim p.dim Y')]
+        rw [choi_kronArrow (f := B) (g := A)]
+        rw [braid_symm_split (W := Y), braid_symm_split (W := Y')]
+        simp only [Prod.fst, Prod.snd]
+      exact C.mul_comm _ _
+    refine Subtype.ext (funext fun ρ => funext fun Z => funext fun Z' => ?_)
+    rw [action_apply (kronArrow A B ≫ braidChan M.dim P.dim) ρ Z Z',
+      action_apply (braidChan m.dim p.dim ≫ kronArrow B A) ρ Z Z']
+    refine sumL_map_congr (fun a _ => sumL_map_congr (fun a' _ => ?_))
+    rw [hchoi Z Z' a a']
+
+  /-! ## 10. The natural transformations §4's identities make natural
+
+  `tensorFunctorMap` is the pointwise tensor read on NATURAL TRANSFORMATIONS
+  (`kronArrow` is a bifunctor, so this is its pointwise lift and its naturality
+  square is `kronArrow_map_comp`). The four coherences below are natural
+  transformations of `[ℕᵒᵖ, CPM]` whose naturality squares ARE §8-§9's
+  identities, and `ctxAppendNT` is then built by the SAME recursion as
+  `ctxAppend` (§3) — so it is natural BY CONSTRUCTION and no coherence is
+  hypothesised. -/
+
+  /-- **The pointwise tensor on natural transformations.** -/
+  noncomputable def tensorFunctorMap {F G F' G' : ℕᵒᵖ ⥤ CPM} (φ : F ⟶ F') (ψ : G ⟶ G') :
+      tensorFunctor F G ⟶ tensorFunctor F' G' where
+    app n := kronArrow (φ.app n) (ψ.app n)
+    naturality {X Y} f := by
+      show kronArrow (F.map f) (G.map f) ≫ kronArrow (φ.app Y) (ψ.app Y)
+        = kronArrow (φ.app X) (ψ.app X) ≫ kronArrow (F'.map f) (G'.map f)
+      rw [kronArrow_map_comp, kronArrow_map_comp, φ.naturality f, ψ.naturality f]
+
+  /-- The pointwise tensor on transformations is itself functorial — the two
+  laws the rows' composites consume. -/
+  theorem tensorFunctorMap_id (F G : ℕᵒᵖ ⥤ CPM) :
+      tensorFunctorMap (𝟙 F) (𝟙 G) = 𝟙 (tensorFunctor F G) := by
+    refine NatTrans.ext ?_
+    funext n
+    show kronArrow (𝟙 (F.obj n)) (𝟙 (G.obj n)) = 𝟙 (tensorObj (F.obj n) (G.obj n))
+    exact kronArrow_map_id _ _
+
+  /-- **The associator as a natural transformation** — §8's `assoc_nat` is its
+  naturality square. -/
+  noncomputable def assocNT (F G H : ℕᵒᵖ ⥤ CPM) :
+      tensorFunctor F (tensorFunctor G H) ⟶ tensorFunctor (tensorFunctor F G) H where
+    app n := assocChan (F.obj n).dim (G.obj n).dim (H.obj n).dim
+    naturality {X Y} f := assoc_nat (F.map f) (G.map f) (H.map f)
+
+  /-- **The left unitor as a natural transformation** — §9's `unitorL_nat`. -/
+  noncomputable def unitorLNT (F : ℕᵒᵖ ⥤ CPM) : F ⟶ tensorFunctor unitFun F where
+    app n := unitorL (F.obj n).dim
+    naturality {X Y} f := unitorL_nat (F.map f)
+
+  /-- **The right unitor as a natural transformation** — §9's `unitorR_nat`. -/
+  noncomputable def unitorRNT (F : ℕᵒᵖ ⥤ CPM) : F ⟶ tensorFunctor F unitFun where
+    app n := unitorR (F.obj n).dim
+    naturality {X Y} f := unitorR_nat (F.map f)
+
+  /-- **The braid as a natural transformation** — §9's `braid_nat`. -/
+  noncomputable def braidNT (F G : ℕᵒᵖ ⥤ CPM) : tensorFunctor F G ⟶ tensorFunctor G F where
+    app n := braidChan (F.obj n).dim (G.obj n).dim
+    naturality {X Y} f := braid_nat (F.map f) (G.map f)
+
+  /-! ## 11. `ctxAppendNT` — Wall A's lift, natural by construction
+
+  §3's `ctxAppend` was a family of arrows in `CPM`, one per context pair. The
+  SAME recursion at the functor-category grain gives a natural transformation:
+  the `cons` case spends §10's associator on the tensor of transformations, the
+  empty cases spend the two unitors, and the singleton-against-a-long-context
+  case IS the identity. Nothing is hypothesised: naturality is the naturality of
+  the pieces, and §8-§9 prove those. -/
+
+  /-- **THE APPEND, AS A NATURAL TRANSFORMATION**:
+  `objOfCtx (Γ ++ Δ) ⟶ objOfCtx Γ ⊗ objOfCtx Δ` for every pair of contexts. -/
+  noncomputable def ctxAppendNT : (Γ Δ : List Dcare.Ty) →
+      (objOfCtx (Γ ++ Δ) ⟶ tensorFunctor (objOfCtx Γ) (objOfCtx Δ))
+    | [], Δ => unitorLNT (objOfCtx Δ)
+    | [T], [] => unitorRNT (objOf T)
+    | [T], U :: rest => 𝟙 (tensorFunctor (objOf T) (objOfCtx (U :: rest)))
+    | T :: U :: rest, Δ =>
+        tensorFunctorMap (𝟙 (objOf T)) (ctxAppendNT (U :: rest) Δ) ≫
+          assocNT (objOf T) (objOfCtx (U :: rest)) (objOfCtx Δ)
+
+  /-- The append at the empty left context is the left unitor. -/
+  theorem ctxAppendNT_nil (Δ : List Dcare.Ty) :
+      ctxAppendNT [] Δ = unitorLNT (objOfCtx Δ) := rfl
+
+  /-- The append at an empty right context is the right unitor. -/
+  theorem ctxAppendNT_singleton_nil (T : Dcare.Ty) :
+      ctxAppendNT [T] [] = unitorRNT (objOf T) := rfl
+
+  /-- The append's induction step is the tensor of the rest's append with the
+  associator — exactly §3's `ctxAppend_cons_cons`, one grain up. -/
+  theorem ctxAppendNT_cons_cons (T U : Dcare.Ty) (rest Δ : List Dcare.Ty) :
+      ctxAppendNT (T :: U :: rest) Δ =
+        tensorFunctorMap (𝟙 (objOf T)) (ctxAppendNT (U :: rest) Δ) ≫
+          assocNT (objOf T) (objOfCtx (U :: rest)) (objOfCtx Δ) := rfl
+
+  /-! ## 12. The rows Wall A unlocks
+
+  `pair` is §3's `denote_pair_act` lifted: the append composed with the tensor of
+  the two premises' transformations. `cons`/`snoc` need a MODEL channel each
+  (§12's fields, per S2b's finding), so their rows are the append, the tensor of
+  the premises, and the model's channel. `lete` needs the braid composed with the
+  associator, and it is stated where the body's context is not the empty one —
+  the `Γ₂ = []` case needs the DROPPED-UNIT map `(A ⊗ 1) ⟶ A`, which §10 does not
+  build (see §13). Nothing here is hypothesised. -/
+
+  /-- **THE `pair` ROW**: `Γ ++ Δ` split into `Γ` and `Δ`, then the two
+  premises' rows tensored. `objOf (.tensor a b)` IS `objOf a ⊗ objOf b`
+  (DenoteObj §13), so the row's codomain is the conclusion's clause. -/
+  noncomputable def denote_pair (a b : Dcare.Ty) (Γ Δ : List Dcare.Ty)
+      (hl : objOfCtx Γ ⟶ objOf a) (hr : objOfCtx Δ ⟶ objOf b) :
+      objOfCtx (Γ ++ Δ) ⟶ objOf (.tensor a b) :=
+    ctxAppendNT Γ Δ ≫ tensorFunctorMap hl hr ≫ 𝟙 (tensorFunctor (objOf a) (objOf b))
+
+  /-- **THE `cons` ROW**: the model's stream channel after the append and the two
+  premises (`content` and `▷stream`), per Typing.lean:87-90. -/
+  noncomputable def denote_cons (M : Model) (Γ Δ : List Dcare.Ty)
+      (hc : objOfCtx Γ ⟶ objOf .content) (ht : objOfCtx Δ ⟶ objOf (.later .stream)) :
+      objOfCtx (Γ ++ Δ) ⟶ objOf .stream :=
+    ctxAppendNT Γ Δ ≫ tensorFunctorMap hc ht ≫ M.consChan
+
+  /-- **THE `snoc` ROW**: the model's trace-append channel after the append and
+  the two premises (`trace` and `content`), per Typing.lean:92-95. -/
+  noncomputable def denote_snoc (M : Model) (Γ Δ : List Dcare.Ty)
+      (ht : objOfCtx Γ ⟶ objOf .trace) (hu : objOfCtx Δ ⟶ objOf .content) :
+      objOfCtx (Γ ++ Δ) ⟶ objOf .trace :=
+    ctxAppendNT Γ Δ ≫ tensorFunctorMap ht hu ≫ M.snocChan
+
+  /-! ## 13. What is still missing, named
+
+  * `lete` — the body is typed at `b :: a :: Γ₂`, so its clause is
+    `objOf b ⊗ objOfCtx (a :: Γ₂)`, while the append's right factor is
+    `objOfCtx Γ₂`. The map `(A ⊗ B) ⊗ C ⟶ B ⊗ (A ⊗ C)` is built from §10's
+    braid and associator when `Γ₂ ≠ []` (braid `A ⊗ B` to `B ⊗ A`, then the
+    associator `(B ⊗ A) ⊗ C ⟶ B ⊗ (A ⊗ C)`) and that IS available; the
+    `Γ₂ = []` case additionally needs the DROPPED-UNIT map `(B ⊗ A) ⊗ 1 ⟶ B ⊗ A`
+    — the inverse of §10's `unitorRNT`, whose naturality is the inverse square of
+    `unitorR_nat` and is not proved here. One more unit (`unitorRInv` +
+    `unitorRInv_nat`, the Choi computation of §9 with the cast reversed), and
+    then `denote_lete` is §10's braid/associator composite followed by the body's
+    row — no model channel (S2b's finding).
+  * `contr` — needs a COPY channel `k ⟶ k ⊗ k` at an arbitrary dimension. The
+    lane has it only at `Bool` (`copy_tp`, `copy_not_unital`), so it is a `Model`
+    field (`contrChan`), and the row also needs the DROPPED-UNIT map and an
+    inverse associator to reach `A ⊗ (A ⊗ Γ)` from `A ⊗ Γ`. Stated here, not
+    faked.
+  * `weak` — `k :: Γ` from `Γ`: the dropped-unit map on the head, i.e.
+    `objOf k ⊗ objOfCtx Γ ⟶ objOfCtx Γ` after the identity on `k`; again the
+    inverse unitor. No model channel — the unitor is §10's, its inverse is not. -/
 end Companion

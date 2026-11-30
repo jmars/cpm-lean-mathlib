@@ -204,3 +204,36 @@ and the context table (S2's object side) -/
 #print axioms Companion.ctxAppend_singleton_nil
 #print axioms Companion.ctxAppend_singleton_cons
 #print axioms Companion.ctxAppend_cons_cons
+
+/-! ## Companion/DenoteCtx.lean §5-§13 — the naturality lift (S2c)
+   Lemma (a), lemma (b), the Choi bookkeeping, the four naturality
+   identities, the natural transformations and Wall A's lift. -/
+
+#print axioms Companion.matConj_prodCongr_kron
+#print axioms Companion.matConj_matUnit
+#print axioms Companion.assoc_symm_eq
+#print axioms Companion.unitorL_symm_eq
+#print axioms Companion.unitorR_symm_eq
+#print axioms Companion.kronElems_nodup
+#print axioms Companion.kronElems_complete
+#print axioms Companion.choi_prodAct
+#print axioms Companion.choi_kronArrow
+#print axioms Companion.choi_permChan
+#print axioms Companion.finCongr_trans_symm
+#print axioms Companion.assoc_cast_eq
+#print axioms Companion.assoc_split_fst
+#print axioms Companion.assoc_split_snd_fst
+#print axioms Companion.assoc_split_snd_snd
+#print axioms Companion.permChan_val_apply
+#print axioms Companion.assoc_nat
+#print axioms Companion.choi_id
+#print axioms Companion.matUnit_fin_one
+#print axioms Companion.braid_symm_split
+#print axioms Companion.braid_symm_split_inv
+#print axioms Companion.unitorL_nat
+#print axioms Companion.unitorR_nat
+#print axioms Companion.braid_nat
+#print axioms Companion.tensorFunctorMap_id
+#print axioms Companion.ctxAppendNT_nil
+#print axioms Companion.ctxAppendNT_singleton_nil
+#print axioms Companion.ctxAppendNT_cons_cons

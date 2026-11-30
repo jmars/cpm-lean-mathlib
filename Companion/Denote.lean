@@ -80,7 +80,7 @@ namespace Companion
 
   /-! ## 1. The model: what the calculus does not force (plan R3) -/
 
-  /-- **THE MODEL'S DATA.** Five channels and one effect, each a place where the
+  /-- **THE MODEL'S DATA.** Seven channels and one effect, each a place where the
   calculus's own constants meet a choice no lane forces. A row of §2 that reads a
   field is a row whose content IS the model — which is exactly plan R3's demand that
   Q1's content be visible in the table instead of hidden behind a chosen channel.
@@ -121,6 +121,16 @@ namespace Companion
     objChan : streamFun ⟶ valueFun
     /-- `terminate : K → trace` — the generator's consumption, as a channel. -/
     terminateChan : knowerFun ⟶ traceFun
+    /-- `cons : content → ▷stream → stream`, typed as the calculus types it
+    (dcare/lean/Dcare/Typing.lean:87-90): `cons` needs a stream channel that
+    consumes one content and one delayed stream, and the public lane has only
+    `guardStep`'s shape (Cpm/Fixpoint.lean:284) at the `Nat → Mat` grain, so this
+    is a MODEL choice — the S2b finding that `cons` is not structural. -/
+    consChan : tensorFunctor contentFun (laterFun streamFun) ⟶ streamFun
+    /-- `snoc : trace → content → trace` (Typing.lean:92-95) — appending one
+    content to a trace. The lane's finite-trace level family has the coproduct
+    injections (`Cpm.copair_tp`), not this channel, so it too is a MODEL choice. -/
+    snocChan : tensorFunctor traceFun contentFun ⟶ traceFun
     /-- The Q1 joint-observable form: an effect on the tower's cell. -/
     objEffect : Mat (Fin 2) (Fin 2)
     /-- The effect's own witness: PSD with PSD complement. -/
