@@ -60,7 +60,9 @@
 
   WHAT THIS FILE THEREFORE PROVES, AND WHAT IT REFUTES (§2, §3):
   * the tick `tickOf X : tickFunctor X ⟶ X` is canonical for every `X`, and it
-    iterates through S3's `tickFunctor` (`tickPow`, `delay_law_iterate`);
+    is NATURAL in `X` (`tickOf_natural`, an endofunctor transformation
+    `tickFunctor ⟶ 𝟭`); the one-tick stability is `delay_law_shift` (the k-fold
+    iterate was NOT built — no `tickPow`/`delay_law_iterate` exists here);
   * with the canonical tick, EVERY global point of `X` solves the delay equation
     (`delaySolution_of_point`) — existence is free, and the equation adds no
     constraint at all; consequently `fix` exists as a function of the tick only
