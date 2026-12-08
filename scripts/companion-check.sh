@@ -297,7 +297,7 @@ if rg -n '^\[\[require\]\]|^[[:space:]]*require ' "$PUBLIC/lakefile.toml"; then
   fail 'rule 7: cpm-lean/lakefile.toml has a require — the public lane is pure core Lean'
 fi
 (cd "$PUBLIC" && find . -name .lake -prune -o -name cpm-lean.manifest -prune -o -type f -print \
-  | sort | xargs sha256sum | sed 's#\./##') > /tmp/companion-public-now.txt
+  | LC_ALL=C sort | xargs sha256sum | sed 's#\./##') > /tmp/companion-public-now.txt
 want=$(sha256sum "$PUBLIC/scripts/cpm-lean.manifest" | awk '{print $1}')
 got=$(sha256sum /tmp/companion-public-now.txt | awk '{print $1}')
 if [ "$want" != "$got" ]; then
@@ -310,7 +310,7 @@ pass 'rule 7: no cross-import either way; the public lane is byte-identical to i
 
 echo '=== rule 8: companion content manifest + probes ==='
 find . -name .lake -prune -o -name companion.manifest -prune -o -type f -print \
-  | sort | xargs sha256sum | sed 's#\./##' > /tmp/companion-manifest-now.txt
+  | LC_ALL=C sort | xargs sha256sum | sed 's#\./##' > /tmp/companion-manifest-now.txt
 want=$(sha256sum scripts/companion.manifest | awk '{print $1}')
 got=$(sha256sum /tmp/companion-manifest-now.txt | awk '{print $1}')
 if [ "$want" != "$got" ]; then
