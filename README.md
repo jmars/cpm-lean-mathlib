@@ -9,6 +9,26 @@ runs one way only: rule 7 of this lane's gate fails if any file under `cpm-lean/
 `Companion` or `Mathlib`, if the public lakefile gains a require, or if the public tree differs
 from `cpm-lean/scripts/cpm-lean.manifest` by a single byte.
 
+```mermaid
+flowchart LR
+  subgraph pub["cpm-lean — public lane"]
+    C["Cpm/<br/>pure core, zero requires"]
+  end
+  subgraph this["cpm-lean-mathlib — this lane"]
+    K["Companion/<br/>the two payoffs"]
+  end
+  subgraph up["upstream — fetched, never git"]
+    M["mathlib4 @ v4.35.0<br/>+ 8 deps<br/>(codeload tarballs)"]
+  end
+  subgraph cal["dcare — the care calculus"]
+    D["Dcare/"]
+  end
+  C -- "path require ../cpm-lean" --> K
+  M -- "path require .lake/packages/*" --> K
+  D -- "path require ../dcare/lean" --> K
+  K -. "the fence: nothing here may leak back" .-> C
+```
+
 ## The two payoffs
 
 1. **Choi–PSD ⟺ Kraus over ℂ** (P1). The public lane proves the Kraus/Choi layer over ℚ(i), where
@@ -48,15 +68,38 @@ tree.
 
 ## Using it
 
+The lane is a **sibling** checkout, not a subdirectory: three repositories side by side, because
+`lakefile.toml` declares all of its requires as relative paths.
+
+```mermaid
+flowchart LR
+  R["a directory you own"]
+  R --> A["cpm-lean/"]
+  R --> B["cpm-lean-mathlib/<br/>(this repo)"]
+  R --> C["dcare/"]
+```
+
 ```sh
+mkdir cpm && cd cpm
+git clone https://github.com/jmars/cpm-lean.git
+git clone https://github.com/jmars/cpm-lean-mathlib.git
+git clone https://github.com/jmars/dcare.git dcare
+
 cd cpm-lean-mathlib
 bash scripts/companion-fetch.sh    # once: tarballs at their pins, ~10 s; no git, no cache
 bash scripts/companion-check.sh    # the gate: ALL 8 RULES PASS
 ```
 
+The toolchain is pinned by `lean-toolchain` (`leanprover/lean4:v4.35.0`, the same pin as both
+siblings); [elan](https://github.com/leanprover/elan) fetches it on first use. The pins the fetch
+honours — and that the gate re-verifies byte-for-byte on every run — are listed in
+[`scripts/companion-pins.txt`](scripts/companion-pins.txt).
+
 The gate is **offline** (rule 3 forces the network to a dead proxy) and **fails closed** with
 `run scripts/companion-fetch.sh (≈13 min once on 32 cores)` when the upstream is absent. The fetch
-is a separate step so that a reviewer's gate run does not depend on codeload being up.
+is a separate step so that a reviewer's gate run does not depend on codeload being up. The first
+build of the upstream import closure is the expensive step (3049 targets, 788 s on 32 cores,
+3.4 GB); afterwards every compile is seconds.
 
 ## The conventions the gate enforces
 
